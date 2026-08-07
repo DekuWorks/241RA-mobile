@@ -94,19 +94,10 @@ export class IOSAuthService {
   }
 
   static async requestAppTrackingTransparency(): Promise<boolean> {
-    try {
-      console.log('iOS: Requesting App Tracking Transparency permission');
-      logEvent('ios_att_permission_requested');
-
-      // iOS 14.5+ App Tracking Transparency
-      // Request tracking permission for personalized ads
-
-      return false;
-    } catch (error) {
-      console.error('iOS: ATT permission request failed:', error);
-      recordError(error);
-      return false;
-    }
+    // App does not track users across apps/websites. ATT framework removed
+    // from the binary (App Review Guideline 2.1 — Information Needed, Aug 2026).
+    logEvent('ios_att_not_applicable');
+    return false;
   }
 
   static async validateIOSPermissions(): Promise<boolean> {

@@ -42,8 +42,6 @@ const config: ExpoConfig = {
       ITSAppUsesNonExemptEncryption: false,
       NSPrivacyPolicyURL: 'https://241runnersawareness.org/privacy.html',
       UIBackgroundModes: ['remote-notification'],
-      NSUserTrackingUsageDescription:
-        'This app does not track users across other apps or websites.',
     },
     associatedDomains: ['applinks:241runnersawareness.org'],
   },
@@ -80,13 +78,6 @@ const config: ExpoConfig = {
     ],
     'expo-location',
     'expo-camera',
-    [
-      'expo-tracking-transparency',
-      {
-        userTrackingPermission:
-          'This app does not track users across other apps or websites.',
-      },
-    ],
     [
       'expo-image-picker',
       {

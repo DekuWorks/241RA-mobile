@@ -1,17 +1,29 @@
 Hello App Review Team,
 
-Thank you for the feedback on Submission ID cf1d7c96-5a81-4bb4-88f1-b90ca1254550 (Version 1.0.1). We have addressed both issues in a new build.
+Thank you for the feedback on Submission ID e33b7093-df2b-47fa-9b91-6f906e7dd431 (Version 1.0.1, build 166). We have addressed both Guideline 2.1 items.
 
-1) Guideline 5.1.1(v) — Phone Number
-Phone Number is no longer required. On Create Account and Profile edit it is labeled optional, client validation accepts an empty phone field, and the API accepts registration/profile updates without a phone number.
+1) App Tracking Transparency (iPadOS)
+241 Runners does not track users across other apps or websites for advertising, and does not share data with data brokers.
 
-2) Guideline 2.1(a) — “Sign In Here” unresponsive on iPad
-We fixed the Create Account → “Sign In Here” control for iPad (larger hit target, keyboardShouldPersistTaps, and layout so the CTA remains inside the scrollable touch area). Please tap “Sign In Here” on the Create Account screen on iPad Air to confirm navigation to Sign In.
+We removed the App Tracking Transparency framework and NSUserTrackingUsageDescription from the binary because ATT is not applicable. App Privacy in App Store Connect does not declare tracking. Crash/diagnostics use first-party analytics (Sentry) for app stability only, not cross-app tracking.
+
+Because the app does not track, there is no ATT permission prompt to show. Please re-review with production build 169.
+
+2) Information about missing-person data
+
+1. Where is the data of missing persons sourced?
+Cases and sightings are user- and organisation-generated inside 241 Runners. Families, community members, and authorised staff create runner profiles and safety cases through the app/API. The app does not scrape third-party law-enforcement databases or import NCIC/NamUs records automatically.
+
+2. How does the app cross-reference credibility before publishing?
+New cases require an authenticated account and server-side validation (required fields, content-security checks, size limits). User-submitted cases are created with IsApproved = false unless the reporter is staff (admin/moderator). Staff review and approve cases in the admin portal before they are treated as verified. Sighting reports are attached to existing cases and reviewed by admins/moderators. Public map/list endpoints are intended for public, non-closed cases managed by the organisation.
+
+3. Partnership with local law enforcement?
+241 Runners is a community awareness tool operated by 241 Runners Awareness. We do not claim an exclusive partnership with a specific police department for App Store distribution. The app directs users to contact 911 / local law enforcement for emergencies. Sighting and case information can be shared with authorities by families or staff when appropriate; that is voluntary coordination, not a formal exclusive LE partnership required to use the app.
 
 Demo login (email/password only):
 Email: dekuworks1@gmail.com
 Password: marcus2025
 
-These credentials are also in App Review Information. Please re-review with the new build.
+These credentials are also in App Review Information. App icon updated in this build. Please re-review with production build 169 (ATT removed + updated App Store icon).
 
 If you need anything else, please let us know.
