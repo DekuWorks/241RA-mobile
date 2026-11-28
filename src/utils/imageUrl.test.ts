@@ -1,7 +1,7 @@
 import { extractImageFileName, resolveImageDisplayUrl } from './imageUrl';
 
 describe('imageUrl', () => {
-  const apiBase = 'https://241runners-api-v2.azurewebsites.net';
+  const apiBase = 'https://two41runners-api.onrender.com';
 
   beforeAll(() => {
     process.env.EXPO_PUBLIC_API_URL = apiBase;
@@ -33,5 +33,13 @@ describe('imageUrl', () => {
         'https://241runners-api.onrender.com/api/ImageUpload/bd7ecf80-d82c-4934-b560-899c8f949e56.jpg'
       )
     ).toBe(`${apiBase}/api/ImageUpload/bd7ecf80-d82c-4934-b560-899c8f949e56.jpg`);
+  });
+
+  it('rewrites stale Azure ImageUpload hosts to the current API', () => {
+    expect(
+      resolveImageDisplayUrl(
+        'https://241runners-api-v2.azurewebsites.net/api/ImageUpload/old-photo.jpg'
+      )
+    ).toBe(`${apiBase}/api/ImageUpload/old-photo.jpg`);
   });
 });

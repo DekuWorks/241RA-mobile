@@ -86,7 +86,7 @@ cat > .env << EOF
 # 241RA Mobile - Local Development Environment Variables
 # Copy this file and add your actual API keys for local development
 
-EXPO_PUBLIC_API_URL=https://241runners-api-v2.azurewebsites.net
+EXPO_PUBLIC_API_URL=https://two41runners-api.onrender.com
 EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
 EXPO_PUBLIC_SENTRY_DSN=your_sentry_dsn_here
 EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url_here

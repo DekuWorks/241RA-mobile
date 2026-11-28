@@ -19,7 +19,7 @@ function resolveGoogleMapsApiKey(raw: string | undefined): string {
 }
 
 export const ENV = {
-  API_URL: process.env.EXPO_PUBLIC_API_URL ?? 'https://241runners-api-v2.azurewebsites.net',
+  API_URL: process.env.EXPO_PUBLIC_API_URL ?? 'https://two41runners-api.onrender.com',
   SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   GOOGLE_MAPS_API_KEY: resolveGoogleMapsApiKey(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY),
   SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
