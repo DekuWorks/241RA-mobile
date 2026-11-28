@@ -67,6 +67,8 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
+    ['expo-build-properties', { ios: { deploymentTarget: '15.1' } }],
+    ['./plugins/withMinimumPodDeploymentTarget.cjs', { deploymentTarget: '15.1' }],
     'expo-router',
     'expo-secure-store',
     [
