@@ -40,7 +40,11 @@ export function resolveImageDisplayUrl(url: string | null | undefined): string |
 
   const trimmed = url.trim();
 
-  if (trimmed.startsWith('file://') || trimmed.startsWith('data:') || trimmed.startsWith('content://')) {
+  if (
+    trimmed.startsWith('file://') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('content://')
+  ) {
     return trimmed;
   }
 

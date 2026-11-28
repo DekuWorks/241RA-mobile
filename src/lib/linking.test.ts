@@ -34,9 +34,9 @@ describe('linking', () => {
     expect(resolveDeepLinkPath('https://241runnersawareness.org/case-detail.html?id=1')).toBe(
       '/cases/case_1'
     );
-    expect(resolveDeepLinkPath('https://241runnersawareness.org/report-sighting.html?id=case_1')).toBe(
-      '/report-sighting/case_1'
-    );
+    expect(
+      resolveDeepLinkPath('https://241runnersawareness.org/report-sighting.html?id=case_1')
+    ).toBe('/report-sighting/case_1');
     expect(resolveDeepLinkPath('https://241runnersawareness.org/my-cases.html')).toBe('/cases');
     expect(resolveDeepLinkPath('https://241runnersawareness.org/report-case.html')).toBe(
       '/report-case'

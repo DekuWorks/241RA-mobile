@@ -17,7 +17,9 @@ export interface UploadedImage {
  */
 export class ImageUploadService {
   static async uploadImage(imageUri: string, fileName = 'image.jpg'): Promise<UploadedImage> {
-    const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase() : '.jpg';
+    const ext = fileName.includes('.')
+      ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase()
+      : '.jpg';
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       throw new Error('Image must be JPG, PNG, GIF, or WebP');
     }
@@ -25,7 +27,14 @@ export class ImageUploadService {
     const formData = new FormData();
     formData.append('files', {
       uri: imageUri,
-      type: ext === '.png' ? 'image/png' : ext === '.gif' ? 'image/gif' : ext === '.webp' ? 'image/webp' : 'image/jpeg',
+      type:
+        ext === '.png'
+          ? 'image/png'
+          : ext === '.gif'
+            ? 'image/gif'
+            : ext === '.webp'
+              ? 'image/webp'
+              : 'image/jpeg',
       name: fileName,
     } as unknown as Blob);
 
@@ -38,8 +47,7 @@ export class ImageUploadService {
     const file = result.files?.[0];
     const fileUrl = file?.url?.trim();
     const uploadedFileName =
-      file?.fileName?.trim() ||
-      (fileUrl ? fileUrl.split('/').pop()?.split('?')[0] : undefined);
+      file?.fileName?.trim() || (fileUrl ? fileUrl.split('/').pop()?.split('?')[0] : undefined);
 
     if (!fileUrl || !uploadedFileName) {
       throw new Error(result.message || 'Upload succeeded but no image URL was returned');

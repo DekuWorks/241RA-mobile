@@ -93,10 +93,7 @@ export class AuthService {
     };
   }
 
-  static async login(
-    credentials: LoginCredentials,
-    options?: LoginOptions
-  ): Promise<AuthResponse> {
+  static async login(credentials: LoginCredentials, options?: LoginOptions): Promise<AuthResponse> {
     if (__DEV__) {
       console.log('[AUTH] Attempting login with credentials:', {
         email: credentials.email,

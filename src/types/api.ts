@@ -166,10 +166,7 @@ export function getLoginErrorMessage(error: unknown): string {
       case 504:
         return SERVER_UNAVAILABLE_MESSAGE;
       default:
-        if (
-          error.message === 'An error occurred during login' ||
-          error.code === 'INTERNAL_ERROR'
-        ) {
+        if (error.message === 'An error occurred during login' || error.code === 'INTERNAL_ERROR') {
           return SERVER_UNAVAILABLE_MESSAGE;
         }
         return error.message;

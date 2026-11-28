@@ -128,7 +128,9 @@ export class CasesService {
       params.append('radius', filters.location.radius.toString());
     }
 
-    const data = await ApiClient.get<{ cases: Case[]; total: number; page: number; limit: number }>(`/api/v1/cases?${params.toString()}`);
+    const data = await ApiClient.get<{ cases: Case[]; total: number; page: number; limit: number }>(
+      `/api/v1/cases?${params.toString()}`
+    );
     return data;
   }
 
@@ -165,10 +167,7 @@ export class CasesService {
     return data;
   }
 
-  static async getMyCases(
-    page = 1,
-    pageSize = 50
-  ): Promise<{ cases: Case[]; total: number }> {
+  static async getMyCases(page = 1, pageSize = 50): Promise<{ cases: Case[]; total: number }> {
     const data = await ApiClient.get<{ cases?: Case[]; total?: number }>(
       `/api/v1/cases/my-cases?page=${page}&pageSize=${pageSize}`
     );
@@ -182,10 +181,7 @@ export class CasesService {
     if (lat == null || lng == null) return null;
 
     const displayName =
-      item.publicDisplayName ??
-      item.displayName ??
-      item.fullName ??
-      `Case #${item.id}`;
+      item.publicDisplayName ?? item.displayName ?? item.fullName ?? `Case #${item.id}`;
 
     return {
       id: String(item.id),
@@ -221,7 +217,7 @@ export class CasesService {
         const items = Array.isArray(payload)
           ? payload
           : Array.isArray((payload as { data?: PublicMapCaseRaw[] })?.data)
-            ? ((payload as { data: PublicMapCaseRaw[] }).data)
+            ? (payload as { data: PublicMapCaseRaw[] }).data
             : [];
 
         return items
@@ -236,9 +232,7 @@ export class CasesService {
       }
     }
 
-    throw lastError instanceof Error
-      ? lastError
-      : new Error('Failed to load public map cases');
+    throw lastError instanceof Error ? lastError : new Error('Failed to load public map cases');
   }
 
   /** @deprecated Use getPublicMapCases — map always uses the public endpoint like the website */

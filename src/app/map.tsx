@@ -22,15 +22,19 @@ export default function MapScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Map unavailable</Text>
             <Text style={styles.cardBody}>
-              The case map needs a Google Maps API key before it can load. This is a one-time setup for
-              developers — once configured, the map will show missing-person cases near you.
+              The case map needs a Google Maps API key before it can load. This is a one-time setup
+              for developers — once configured, the map will show missing-person cases near you.
             </Text>
 
             {__DEV__ ? (
               <View style={styles.devBox}>
                 <Text style={styles.devTitle}>Developer setup</Text>
-                <Text style={styles.devStep}>1. Open Google Cloud Console → APIs & Services → Credentials</Text>
-                <Text style={styles.devStep}>2. Create an API key (or reuse an existing Maps key)</Text>
+                <Text style={styles.devStep}>
+                  1. Open Google Cloud Console → APIs & Services → Credentials
+                </Text>
+                <Text style={styles.devStep}>
+                  2. Create an API key (or reuse an existing Maps key)
+                </Text>
                 <Text style={styles.devStep}>
                   3. Enable Maps SDK for iOS and Maps SDK for Android on that key
                 </Text>
@@ -41,11 +45,14 @@ export default function MapScreen() {
                   5. Rebuild native: npx expo prebuild && npx expo run:ios
                 </Text>
                 <Text style={styles.devHint}>
-                  See .env.example. Use the same key in the website config.json for Maps JavaScript API.
+                  See .env.example. Use the same key in the website config.json for Maps JavaScript
+                  API.
                 </Text>
               </View>
             ) : (
-              <Text style={styles.cardBodyMuted}>Please check back later, or browse cases from the list.</Text>
+              <Text style={styles.cardBodyMuted}>
+                Please check back later, or browse cases from the list.
+              </Text>
             )}
 
             <TouchableOpacity

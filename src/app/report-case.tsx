@@ -249,19 +249,14 @@ export default function ReportCaseScreen() {
                 onPress={getCurrentLocation}
                 disabled={isGettingLocation}
               >
-                <Text style={styles.refreshLocationText}>
-                  {isGettingLocation ? '...' : '🔄'}
-                </Text>
+                <Text style={styles.refreshLocationText}>{isGettingLocation ? '...' : '🔄'}</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
 
         <TouchableOpacity
-          style={[
-            styles.submitButton,
-            (isLoading || !individualId) && styles.submitButtonDisabled,
-          ]}
+          style={[styles.submitButton, (isLoading || !individualId) && styles.submitButtonDisabled]}
           onPress={handleSubmit}
           disabled={isLoading || !individualId}
         >

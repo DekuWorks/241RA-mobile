@@ -111,134 +111,134 @@ export default function LoginScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        bounces={false}
-      >
-        <View style={styles.header}>
-          <Image
-            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
-            source={require('../../assets/icon-white.png')}
-            style={styles.logo}
-            resizeMode="cover"
-            accessibilityLabel="241 Runners Awareness logo"
-          />
-          <Text style={styles.title}>241 Runners Awareness</Text>
-          <Text style={styles.subtitle}>Sign in to your account</Text>
-        </View>
-
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Enter your email"
-              placeholderTextColor={colors.gray[400]}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          bounces={false}
+        >
+          <View style={styles.header}>
+            <Image
+              // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
+              source={require('../../assets/icon-white.png')}
+              style={styles.logo}
+              resizeMode="cover"
+              accessibilityLabel="241 Runners Awareness logo"
             />
+            <Text style={styles.title}>241 Runners Awareness</Text>
+            <Text style={styles.subtitle}>Sign in to your account</Text>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Enter your password"
-              placeholderTextColor={colors.gray[400]}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
-
-          {requiresTwoFactor && (
+          <View style={styles.form}>
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>Two-Factor Code</Text>
+              <Text style={styles.label}>Email</Text>
               <TextInput
                 style={styles.input}
-                value={twoFactorCode}
-                onChangeText={setTwoFactorCode}
-                placeholder="Enter 6-digit code"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter your email"
                 placeholderTextColor={colors.gray[400]}
-                keyboardType="numeric"
-                maxLength={6}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
               />
             </View>
-          )}
 
-          <TouchableOpacity
-            style={[styles.button, isLoading && styles.buttonDisabled]}
-            onPress={handleLogin}
-            disabled={isLoading}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Sign In"
-          >
-            {isLoading ? (
-              <View style={styles.buttonContent}>
-                <ActivityIndicator color={colors.white} size="small" />
-                <Text style={styles.buttonText}>{loadingMessage}</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Password</Text>
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                placeholderTextColor={colors.gray[400]}
+                secureTextEntry
+                autoCapitalize="none"
+              />
+            </View>
+
+            {requiresTwoFactor && (
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Two-Factor Code</Text>
+                <TextInput
+                  style={styles.input}
+                  value={twoFactorCode}
+                  onChangeText={setTwoFactorCode}
+                  placeholder="Enter 6-digit code"
+                  placeholderTextColor={colors.gray[400]}
+                  keyboardType="numeric"
+                  maxLength={6}
+                />
               </View>
-            ) : (
-              <Text style={styles.buttonText}>Sign In</Text>
             )}
-          </TouchableOpacity>
 
-          {isLoading && statusMessage ? (
-            <Text style={styles.statusText} accessibilityLiveRegion="polite">
-              {statusMessage}
-            </Text>
-          ) : null}
+            <TouchableOpacity
+              style={[styles.button, isLoading && styles.buttonDisabled]}
+              onPress={handleLogin}
+              disabled={isLoading}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Sign In"
+            >
+              {isLoading ? (
+                <View style={styles.buttonContent}>
+                  <ActivityIndicator color={colors.white} size="small" />
+                  <Text style={styles.buttonText}>{loadingMessage}</Text>
+                </View>
+              ) : (
+                <Text style={styles.buttonText}>Sign In</Text>
+              )}
+            </TouchableOpacity>
 
-          {!isLoading && loginError ? (
-            <View style={styles.errorBox} accessibilityRole="alert">
-              <Text style={styles.errorTitle}>Sign in failed</Text>
-              <Text style={styles.errorText}>{loginError}</Text>
+            {isLoading && statusMessage ? (
+              <Text style={styles.statusText} accessibilityLiveRegion="polite">
+                {statusMessage}
+              </Text>
+            ) : null}
+
+            {!isLoading && loginError ? (
+              <View style={styles.errorBox} accessibilityRole="alert">
+                <Text style={styles.errorTitle}>Sign in failed</Text>
+                <Text style={styles.errorText}>{loginError}</Text>
+                <TouchableOpacity
+                  style={styles.retryButton}
+                  onPress={handleLogin}
+                  accessibilityRole="button"
+                  accessibilityLabel="Try Again"
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Text style={styles.retryButtonText}>Try Again</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
+            <TouchableOpacity
+              style={styles.linkButton}
+              onPress={() =>
+                Alert.alert('Forgot Password', 'Password reset functionality coming soon!')
+              }
+            >
+              <Text style={styles.linkText}>{'Forgot Password?'}</Text>
+            </TouchableOpacity>
+
+            <View style={styles.signupSection}>
+              <Text style={styles.signupText}>Don't have an account?</Text>
               <TouchableOpacity
-                style={styles.retryButton}
-                onPress={handleLogin}
+                onPress={() => router.push('/signup')}
+                hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
                 accessibilityRole="button"
-                accessibilityLabel="Try Again"
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="Create Account"
               >
-                <Text style={styles.retryButtonText}>Try Again</Text>
+                <Text style={styles.signupLink}>Create Account</Text>
               </TouchableOpacity>
             </View>
-          ) : null}
 
-          <TouchableOpacity
-            style={styles.linkButton}
-            onPress={() =>
-              Alert.alert('Forgot Password', 'Password reset functionality coming soon!')
-            }
-          >
-            <Text style={styles.linkText}>{'Forgot Password?'}</Text>
-          </TouchableOpacity>
-
-          <View style={styles.signupSection}>
-            <Text style={styles.signupText}>Don't have an account?</Text>
-            <TouchableOpacity
-              onPress={() => router.push('/signup')}
-              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
-              accessibilityRole="button"
-              accessibilityLabel="Create Account"
-            >
-              <Text style={styles.signupLink}>Create Account</Text>
+            <TouchableOpacity style={styles.guestMapButton} onPress={() => router.push('/map')}>
+              <Text style={styles.guestMapButtonText}>View Public Map (no login required)</Text>
             </TouchableOpacity>
           </View>
-
-          <TouchableOpacity style={styles.guestMapButton} onPress={() => router.push('/map')}>
-            <Text style={styles.guestMapButtonText}>View Public Map (no login required)</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

@@ -175,147 +175,147 @@ export default function SignupScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        bounces={false}
-      >
-        <View style={styles.header}>
-          <Image
-            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
-            source={require('../../assets/icon-white.png')}
-            style={styles.logo}
-            resizeMode="cover"
-            accessibilityLabel="241 Runners Awareness logo"
-          />
-          <Text style={styles.title}>241 Runners Awareness</Text>
-          <Text style={styles.subtitle}>Create your account</Text>
-        </View>
-
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>First Name *</Text>
-            <TextInput
-              style={[styles.input, errors.firstName && styles.inputError]}
-              value={formData.firstName}
-              onChangeText={value => updateFormData('firstName', value)}
-              placeholder="Enter your first name"
-              placeholderTextColor={colors.gray[400]}
-              autoCapitalize="words"
-              autoCorrect={false}
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          bounces={false}
+        >
+          <View style={styles.header}>
+            <Image
+              // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
+              source={require('../../assets/icon-white.png')}
+              style={styles.logo}
+              resizeMode="cover"
+              accessibilityLabel="241 Runners Awareness logo"
             />
-            {errors.firstName && <Text style={styles.errorText}>{errors.firstName}</Text>}
+            <Text style={styles.title}>241 Runners Awareness</Text>
+            <Text style={styles.subtitle}>Create your account</Text>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Last Name *</Text>
-            <TextInput
-              style={[styles.input, errors.lastName && styles.inputError]}
-              value={formData.lastName}
-              onChangeText={value => updateFormData('lastName', value)}
-              placeholder="Enter your last name"
-              placeholderTextColor={colors.gray[400]}
-              autoCapitalize="words"
-              autoCorrect={false}
-            />
-            {errors.lastName && <Text style={styles.errorText}>{errors.lastName}</Text>}
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email Address *</Text>
-            <TextInput
-              style={[styles.input, errors.email && styles.inputError]}
-              value={formData.email}
-              onChangeText={value => updateFormData('email', value)}
-              placeholder="Enter your email"
-              placeholderTextColor={colors.gray[400]}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Phone Number (optional)</Text>
-            <TextInput
-              style={[styles.input, errors.phoneNumber && styles.inputError]}
-              value={formData.phoneNumber}
-              onChangeText={value => updateFormData('phoneNumber', value)}
-              placeholder="Enter your phone number (optional)"
-              placeholderTextColor={colors.gray[400]}
-              keyboardType="phone-pad"
-              autoCorrect={false}
-            />
-            {errors.phoneNumber && <Text style={styles.errorText}>{errors.phoneNumber}</Text>}
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password *</Text>
-            <TextInput
-              style={[styles.input, errors.password && styles.inputError]}
-              value={formData.password}
-              onChangeText={value => updateFormData('password', value)}
-              placeholder="Create a strong password"
-              placeholderTextColor={colors.gray[400]}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-            {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Your Role *</Text>
-            <View style={styles.roleContainer}>
-              {roles.map(role => (
-                <TouchableOpacity
-                  key={role.value}
-                  style={[
-                    styles.roleButton,
-                    formData.role === role.value && styles.roleButtonSelected,
-                  ]}
-                  onPress={() => updateFormData('role', role.value)}
-                >
-                  <Text
-                    style={[
-                      styles.roleButtonText,
-                      formData.role === role.value && styles.roleButtonTextSelected,
-                    ]}
-                  >
-                    {role.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+          <View style={styles.form}>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>First Name *</Text>
+              <TextInput
+                style={[styles.input, errors.firstName && styles.inputError]}
+                value={formData.firstName}
+                onChangeText={value => updateFormData('firstName', value)}
+                placeholder="Enter your first name"
+                placeholderTextColor={colors.gray[400]}
+                autoCapitalize="words"
+                autoCorrect={false}
+              />
+              {errors.firstName && <Text style={styles.errorText}>{errors.firstName}</Text>}
             </View>
-            {errors.role && <Text style={styles.errorText}>{errors.role}</Text>}
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Last Name *</Text>
+              <TextInput
+                style={[styles.input, errors.lastName && styles.inputError]}
+                value={formData.lastName}
+                onChangeText={value => updateFormData('lastName', value)}
+                placeholder="Enter your last name"
+                placeholderTextColor={colors.gray[400]}
+                autoCapitalize="words"
+                autoCorrect={false}
+              />
+              {errors.lastName && <Text style={styles.errorText}>{errors.lastName}</Text>}
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Email Address *</Text>
+              <TextInput
+                style={[styles.input, errors.email && styles.inputError]}
+                value={formData.email}
+                onChangeText={value => updateFormData('email', value)}
+                placeholder="Enter your email"
+                placeholderTextColor={colors.gray[400]}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Phone Number (optional)</Text>
+              <TextInput
+                style={[styles.input, errors.phoneNumber && styles.inputError]}
+                value={formData.phoneNumber}
+                onChangeText={value => updateFormData('phoneNumber', value)}
+                placeholder="Enter your phone number (optional)"
+                placeholderTextColor={colors.gray[400]}
+                keyboardType="phone-pad"
+                autoCorrect={false}
+              />
+              {errors.phoneNumber && <Text style={styles.errorText}>{errors.phoneNumber}</Text>}
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Password *</Text>
+              <TextInput
+                style={[styles.input, errors.password && styles.inputError]}
+                value={formData.password}
+                onChangeText={value => updateFormData('password', value)}
+                placeholder="Create a strong password"
+                placeholderTextColor={colors.gray[400]}
+                secureTextEntry
+                autoCapitalize="none"
+              />
+              {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Your Role *</Text>
+              <View style={styles.roleContainer}>
+                {roles.map(role => (
+                  <TouchableOpacity
+                    key={role.value}
+                    style={[
+                      styles.roleButton,
+                      formData.role === role.value && styles.roleButtonSelected,
+                    ]}
+                    onPress={() => updateFormData('role', role.value)}
+                  >
+                    <Text
+                      style={[
+                        styles.roleButtonText,
+                        formData.role === role.value && styles.roleButtonTextSelected,
+                      ]}
+                    >
+                      {role.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {errors.role && <Text style={styles.errorText}>{errors.role}</Text>}
+            </View>
+
+            <TouchableOpacity
+              style={[styles.button, isLoading && styles.buttonDisabled]}
+              onPress={handleSignup}
+              disabled={isLoading}
+            >
+              <Text style={styles.buttonText}>
+                {isLoading ? 'Creating Account...' : 'Create Account'}
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={[styles.button, isLoading && styles.buttonDisabled]}
-            onPress={handleSignup}
-            disabled={isLoading}
-          >
-            <Text style={styles.buttonText}>
-              {isLoading ? 'Creating Account...' : 'Create Account'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.loginSection} pointerEvents="box-none">
-          <Text style={styles.loginText}>Already have an account?</Text>
-          <TouchableOpacity
-            style={styles.loginLinkButton}
-            onPress={() => router.push('/login')}
-            activeOpacity={0.7}
-            hitSlop={{ top: 16, bottom: 16, left: 24, right: 24 }}
-            accessibilityRole="button"
-            accessibilityLabel="Sign in here"
-          >
-            <Text style={styles.loginLink}>Sign In Here</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+          <View style={styles.loginSection} pointerEvents="box-none">
+            <Text style={styles.loginText}>Already have an account?</Text>
+            <TouchableOpacity
+              style={styles.loginLinkButton}
+              onPress={() => router.push('/login')}
+              activeOpacity={0.7}
+              hitSlop={{ top: 16, bottom: 16, left: 24, right: 24 }}
+              accessibilityRole="button"
+              accessibilityLabel="Sign in here"
+            >
+              <Text style={styles.loginLink}>Sign In Here</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

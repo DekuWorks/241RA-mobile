@@ -22,7 +22,7 @@ export const AUTH_REQUEST_TIMEOUT_MS = 45000;
 
 /**
  * Centralized API Client
- * 
+ *
  * Handles all HTTP requests with:
  * - Automatic token refresh and management
  * - Request/response interceptors
@@ -97,9 +97,13 @@ export class ApiClient {
           try {
             const refreshToken = await SecureTokenService.getRefreshToken();
             if (refreshToken) {
-              const response = await axios.post(`${ENV.API_URL}/api/v1/auth/refresh`, {
-                refreshToken: refreshToken,
-              }, { timeout: AUTH_REQUEST_TIMEOUT_MS });
+              const response = await axios.post(
+                `${ENV.API_URL}/api/v1/auth/refresh`,
+                {
+                  refreshToken: refreshToken,
+                },
+                { timeout: AUTH_REQUEST_TIMEOUT_MS }
+              );
 
               if (response.data.accessToken) {
                 await SecureTokenService.setAccessToken(response.data.accessToken);
@@ -149,13 +153,12 @@ export class ApiClient {
     // Type guard for Axios error
     if (isAxiosError(error)) {
       const axiosError = error as AxiosErrorResponse;
-      
+
       if (axiosError.response) {
         const status = axiosError.response.status;
         const data = axiosError.response.data;
         const message = extractApiErrorMessage(data, 'Server error');
-        const code =
-          data?.error && typeof data.error === 'object' ? data.error.code : data?.code;
+        const code = data?.error && typeof data.error === 'object' ? data.error.code : data?.code;
 
         if (isProduction) {
           switch (status) {
@@ -195,8 +198,7 @@ export class ApiClient {
     }
 
     if (isTimeoutError(error)) {
-      const message =
-        error instanceof Error ? error.message : 'Request timed out';
+      const message = error instanceof Error ? error.message : 'Request timed out';
       return new Error(
         isProduction
           ? 'Request timed out. The server may be waking up — please try again.'
@@ -219,17 +221,29 @@ export class ApiClient {
     return response.data;
   }
 
-  static async post<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  static async post<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
     const response = await this.getInstance().post(url, data, config);
     return response.data;
   }
 
-  static async put<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  static async put<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
     const response = await this.getInstance().put(url, data, config);
     return response.data;
   }
 
-  static async patch<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  static async patch<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
     const response = await this.getInstance().patch(url, data, config);
     return response.data;
   }

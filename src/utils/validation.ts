@@ -67,10 +67,7 @@ export class ValidationUtils {
   /**
    * Validate profile image file name and size before upload
    */
-  static validateProfileImage(
-    fileName: string,
-    fileSizeBytes?: number
-  ): ValidationResult {
+  static validateProfileImage(fileName: string, fileSizeBytes?: number): ValidationResult {
     const errors: string[] = [];
     const ext = fileName.includes('.')
       ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase()
@@ -226,9 +223,7 @@ export class ValidationUtils {
    * Sanitize input to prevent XSS
    */
   static sanitizeInput(input: string): string {
-    return input
-      .replace(/[<>]/g, '')
-      .trim();
+    return input.replace(/[<>]/g, '').trim();
   }
 
   /**
@@ -338,11 +333,17 @@ export class ValidationUtils {
       errors.push('Location is too long (max 500 characters)');
     }
 
-    if (data.latitude !== undefined && (Number.isNaN(data.latitude) || data.latitude < -90 || data.latitude > 90)) {
+    if (
+      data.latitude !== undefined &&
+      (Number.isNaN(data.latitude) || data.latitude < -90 || data.latitude > 90)
+    ) {
       errors.push('Valid latitude is required');
     }
 
-    if (data.longitude !== undefined && (Number.isNaN(data.longitude) || data.longitude < -180 || data.longitude > 180)) {
+    if (
+      data.longitude !== undefined &&
+      (Number.isNaN(data.longitude) || data.longitude < -180 || data.longitude > 180)
+    ) {
       errors.push('Valid longitude is required');
     }
 

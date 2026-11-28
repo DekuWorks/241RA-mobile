@@ -47,7 +47,10 @@ let cachedRunnerId: number | null = null;
 
 function parseMedicalConditions(value?: string): string[] {
   if (!value?.trim()) return [];
-  return value.split(',').map(s => s.trim()).filter(Boolean);
+  return value
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 
 function mapRunnerToProfile(runner: ApiRunner): EnhancedRunnerProfile {
@@ -73,9 +76,7 @@ function mapRunnerToProfile(runner: ApiRunner): EnhancedRunnerProfile {
     }
   }
 
-  const dob = runner.dateOfBirth
-    ? new Date(runner.dateOfBirth).toISOString().split('T')[0]
-    : '';
+  const dob = runner.dateOfBirth ? new Date(runner.dateOfBirth).toISOString().split('T')[0] : '';
 
   return {
     id: String(runner.id),
@@ -346,7 +347,9 @@ export class EnhancedRunnerProfileService {
   }
 
   static async deletePhoto(_photoId: string): Promise<void> {
-    throw new Error('Photo deletion is not yet supported by the API. Contact support to remove a photo.');
+    throw new Error(
+      'Photo deletion is not yet supported by the API. Contact support to remove a photo.'
+    );
   }
 
   static async setPrimaryPhoto(_photoId: string): Promise<void> {

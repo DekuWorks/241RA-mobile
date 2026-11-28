@@ -41,10 +41,7 @@ import {
   NotificationSettings,
 } from '../types/enhancedRunnerProfile';
 import RunnerProfileForm from '../components/RunnerProfileForm';
-import {
-  CreateRunnerProfileData,
-  UpdateRunnerProfileData,
-} from '../types/runnerProfile';
+import { CreateRunnerProfileData, UpdateRunnerProfileData } from '../types/runnerProfile';
 
 export default function ProfileScreen() {
   const queryClient = useQueryClient();
@@ -670,33 +667,29 @@ export default function ProfileScreen() {
       return;
     }
 
-    Alert.alert(
-      'Remove Profile Image',
-      'Are you sure you want to remove your profile image?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            setIsSaving(true);
-            setSaveError(null);
-            try {
-              const updatedProfile = await UserProfileService.deleteProfileImage();
-              queryClient.setQueryData(['userProfile'], updatedProfile);
-              setProfileImage(null);
-              setAvatarLoadFailed(false);
-              Alert.alert('Success', 'Profile image removed successfully!');
-            } catch (error: any) {
-              setSaveError(error.message || 'Failed to remove profile image');
-              Alert.alert('Error', error.message || 'Failed to remove profile image');
-            } finally {
-              setIsSaving(false);
-            }
-          },
+    Alert.alert('Remove Profile Image', 'Are you sure you want to remove your profile image?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          setIsSaving(true);
+          setSaveError(null);
+          try {
+            const updatedProfile = await UserProfileService.deleteProfileImage();
+            queryClient.setQueryData(['userProfile'], updatedProfile);
+            setProfileImage(null);
+            setAvatarLoadFailed(false);
+            Alert.alert('Success', 'Profile image removed successfully!');
+          } catch (error: any) {
+            setSaveError(error.message || 'Failed to remove profile image');
+            Alert.alert('Error', error.message || 'Failed to remove profile image');
+          } finally {
+            setIsSaving(false);
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleAvatarPress = () => {
@@ -1253,8 +1246,8 @@ export default function ProfileScreen() {
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>🗺️ Map</Text>
       <Text style={styles.mapSectionDescription}>
-        View the community missing-persons map. After you register a runner with map coordinates, this map
-        shows your runner instead.
+        View the community missing-persons map. After you register a runner with map coordinates,
+        this map shows your runner instead.
       </Text>
       <TouchableOpacity
         style={styles.createRunnerButtonCentered}
@@ -1506,10 +1499,12 @@ export default function ProfileScreen() {
         </View>
       ) : runnerProfileUnavailable ? (
         <View style={styles.noProfileContainer}>
-          <Text style={styles.noProfileText}>Runner profile details are temporarily unavailable.</Text>
+          <Text style={styles.noProfileText}>
+            Runner profile details are temporarily unavailable.
+          </Text>
           <Text style={styles.noProfileDescription}>
-            Your account profile and photo are still saved. Try again later or contact support if this
-            continues.
+            Your account profile and photo are still saved. Try again later or contact support if
+            this continues.
           </Text>
           <TouchableOpacity
             style={styles.createRunnerButtonCentered}

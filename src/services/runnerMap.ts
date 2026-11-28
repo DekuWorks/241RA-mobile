@@ -23,7 +23,12 @@ export type ProfileMapResult = {
 function toMapCase(runner: ApiRunner): PublicMapCase | null {
   const lat = runner.mapLatitude;
   const lng = runner.mapLongitude;
-  if (lat == null || lng == null || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+  if (
+    lat == null ||
+    lng == null ||
+    !Number.isFinite(Number(lat)) ||
+    !Number.isFinite(Number(lng))
+  ) {
     return null;
   }
 
@@ -56,7 +61,9 @@ export const RunnerMapService = {
     return runners.map(toMapCase).filter((item): item is PublicMapCase => item != null);
   },
 
-  async getProfileMapData(getPublicCases: () => Promise<PublicMapCase[]>): Promise<ProfileMapResult> {
+  async getProfileMapData(
+    getPublicCases: () => Promise<PublicMapCase[]>
+  ): Promise<ProfileMapResult> {
     // Never fail the whole map if the runner endpoint is slow/unauthorized —
     // fall through to the public community markers instead.
     let mine: PublicMapCase[] = [];

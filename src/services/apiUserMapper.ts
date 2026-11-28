@@ -69,9 +69,7 @@ export function normalizeApiUserPayload(raw: Record<string, unknown>): ApiUserPa
   const role = readStringField(raw, 'role', 'Role') || 'user';
   const allRolesRaw = (raw.allRoles ?? raw.AllRoles) as string[] | undefined;
   const allRoles =
-    Array.isArray(allRolesRaw) && allRolesRaw.length > 0
-      ? allRolesRaw.map(String)
-      : [role];
+    Array.isArray(allRolesRaw) && allRolesRaw.length > 0 ? allRolesRaw.map(String) : [role];
   const roleIsAdmin = allRoles.some(r =>
     ['admin', 'super_admin', 'moderator'].includes(String(r).toLowerCase())
   );

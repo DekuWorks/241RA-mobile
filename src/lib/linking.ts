@@ -36,7 +36,9 @@ export function isPublicDeepLinkPath(pathname: string): boolean {
 export function requiresAuthDeepLinkPath(pathname: string): boolean {
   const basePath = pathname.split('?')[0] || '/';
   if (basePath === '/' || isPublicDeepLinkPath(basePath)) return false;
-  return APP_ROUTE_PREFIXES.some(prefix => basePath === prefix || basePath.startsWith(`${prefix}/`));
+  return APP_ROUTE_PREFIXES.some(
+    prefix => basePath === prefix || basePath.startsWith(`${prefix}/`)
+  );
 }
 
 function normalizeAppPath(pathname: string, searchParams: URLSearchParams): string {
@@ -114,15 +116,15 @@ export function resolveDeepLinkPath(inputPath: string): string {
 
     if (isAppScheme) {
       const combinedPath =
-        url.host && url.host !== APP_SCHEME
-          ? `/${url.host}${url.pathname}`
-          : url.pathname || '/';
+        url.host && url.host !== APP_SCHEME ? `/${url.host}${url.pathname}` : url.pathname || '/';
       return normalizeAppPath(combinedPath, url.searchParams);
     }
 
     if (isWebHost) {
       const resolved = normalizeAppPath(url.pathname, url.searchParams);
-      if (APP_ROUTE_PREFIXES.some(prefix => resolved === prefix || resolved.startsWith(`${prefix}/`))) {
+      if (
+        APP_ROUTE_PREFIXES.some(prefix => resolved === prefix || resolved.startsWith(`${prefix}/`))
+      ) {
         return resolved;
       }
       if (resolved === '/case-detail' || resolved === '/report-sighting') {

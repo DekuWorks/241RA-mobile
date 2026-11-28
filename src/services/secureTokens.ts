@@ -19,17 +19,12 @@ export function isSecureStorageError(error: unknown): boolean {
     return true;
   }
   if (error instanceof Error) {
-    return (
-      error.message.includes('Failed to store') && error.message.includes('securely')
-    );
+    return error.message.includes('Failed to store') && error.message.includes('securely');
   }
   return false;
 }
 
-async function withSecureStoreTimeout<T>(
-  operation: Promise<T>,
-  label: string
-): Promise<T> {
+async function withSecureStoreTimeout<T>(operation: Promise<T>, label: string): Promise<T> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   const timeout = new Promise<never>((_, reject) => {
@@ -79,10 +74,7 @@ async function writeSecureValue(key: string, value: string): Promise<void> {
 
 async function readSecureValue(key: string): Promise<string | null> {
   try {
-    const value = await withSecureStoreTimeout(
-      SecureStore.getItemAsync(key),
-      `read ${key}`
-    );
+    const value = await withSecureStoreTimeout(SecureStore.getItemAsync(key), `read ${key}`);
     if (value !== null) {
       return value;
     }

@@ -119,9 +119,11 @@ describe('runLoginAttempts', () => {
     const attempt = jest.fn<Attempt<string>>(never);
     const result = runLoginAttempts(attempt, options);
     let settled = false;
-    result.catch(() => undefined).finally(() => {
-      settled = true;
-    });
+    result
+      .catch(() => undefined)
+      .finally(() => {
+        settled = true;
+      });
     const assertion = expect(result).rejects.toBeInstanceOf(LoginTimeoutError);
 
     await jest.advanceTimersByTimeAsync(40000);

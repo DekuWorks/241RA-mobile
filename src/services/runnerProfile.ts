@@ -220,7 +220,9 @@ export class RunnerProfileService {
    */
   static async getNotificationSettings(): Promise<NotificationSettings> {
     try {
-      const data = await ApiClient.get<NotificationSettings>('/api/v1/runner-profile/notification-settings');
+      const data = await ApiClient.get<NotificationSettings>(
+        '/api/v1/runner-profile/notification-settings'
+      );
       return data;
     } catch (error: any) {
       console.error('Failed to get notification settings:', error);
@@ -239,7 +241,10 @@ export class RunnerProfileService {
     settings: NotificationSettings
   ): Promise<NotificationSettings> {
     try {
-      const data = await ApiClient.put<NotificationSettings>('/api/v1/runner-profile/notification-settings', settings);
+      const data = await ApiClient.put<NotificationSettings>(
+        '/api/v1/runner-profile/notification-settings',
+        settings
+      );
       return data;
     } catch (error: any) {
       console.error('Failed to update notification settings:', error);
@@ -252,7 +257,9 @@ export class RunnerProfileService {
    */
   static async getPhotoUpdateReminders(): Promise<PhotoUpdateReminder[]> {
     try {
-      const data = await ApiClient.get<PhotoUpdateReminder[]>('/api/v1/runner-profile/photo-reminders');
+      const data = await ApiClient.get<PhotoUpdateReminder[]>(
+        '/api/v1/runner-profile/photo-reminders'
+      );
       return data;
     } catch (error: any) {
       console.error('Failed to get photo reminders:', error);

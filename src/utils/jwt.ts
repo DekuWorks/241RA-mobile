@@ -108,7 +108,9 @@ export function apiUserFromJwt(token: string): {
 
   const allRoles = readRoles(payload);
   const role = allRoles[0] ?? 'user';
-  const isAdminUser = allRoles.some(r => ['admin', 'super_admin', 'moderator'].includes(r.toLowerCase()));
+  const isAdminUser = allRoles.some(r =>
+    ['admin', 'super_admin', 'moderator'].includes(r.toLowerCase())
+  );
   const fullName = readClaim(
     payload,
     'name',

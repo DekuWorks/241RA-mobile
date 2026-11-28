@@ -51,7 +51,10 @@ function formatLastSeen(dateStr: string | null): string {
 
 export default function GoogleMapsMapContent() {
   const insets = useSafeAreaInsets();
-  const { case: deepLinkCaseId, source } = useLocalSearchParams<{ case?: string; source?: string }>();
+  const { case: deepLinkCaseId, source } = useLocalSearchParams<{
+    case?: string;
+    source?: string;
+  }>();
   const isProfileMap = source === 'profile';
   const mapRef = useRef<MapView>(null);
   const [selectedCase, setSelectedCase] = useState<PublicMapCase | null>(null);
@@ -237,13 +240,21 @@ export default function GoogleMapsMapContent() {
 
       <View style={[styles.headerOverlay, { paddingTop: Math.max(insets.top, spacing.sm) }]}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back">
+          <TouchableOpacity
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
             <Text style={styles.backButtonText}>← Back</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>
             {isProfileMap ? 'My Map' : 'Missing Cases Map'}
           </Text>
-          <TouchableOpacity onPress={requestUserLocation} accessibilityRole="button" accessibilityLabel="Center on my location">
+          <TouchableOpacity
+            onPress={requestUserLocation}
+            accessibilityRole="button"
+            accessibilityLabel="Center on my location"
+          >
             <Text style={styles.locationButton}>📍</Text>
           </TouchableOpacity>
         </View>
@@ -253,8 +264,16 @@ export default function GoogleMapsMapContent() {
         </Text>
 
         <View style={styles.controls}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.controlsRow}>
-            <TouchableOpacity style={styles.controlBtn} onPress={() => refetch()} disabled={isFetching}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.controlsRow}
+          >
+            <TouchableOpacity
+              style={styles.controlBtn}
+              onPress={() => refetch()}
+              disabled={isFetching}
+            >
               <Text style={styles.controlBtnText}>{isFetching ? '…' : '🔄 Refresh'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.controlBtn} onPress={focusHouston}>
