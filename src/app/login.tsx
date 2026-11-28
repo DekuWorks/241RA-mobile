@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography, radii, shadows } from '../theme/tokens';
 import { AuthService, LoginCredentials } from '../services/auth';
-import { isSecureStorageError } from '../services/secureTokens';
 import { getLoginErrorMessage, isRetryableLoginError } from '../types/api';
 
 export default function LoginScreen() {
@@ -28,90 +27,80 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Signing In...');
   const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const handleLogin = async () => {
+    if (isLoading) {
+      return;
+    }
     if (!email || !password) {
-      Alert.alert('Error', 'Please enter both email and password');
+      setLoginError('Please enter both email and password.');
       return;
     }
 
+    setLoginError(null);
+    setStatusMessage(null);
     setIsLoading(true);
-    setLoadingMessage('Connecting...');
+    setLoadingMessage('Signing In...');
     try {
-      console.log('[LOGIN] Attempting login with:', { email, passwordLength: password.length });
-
       const credentials: LoginCredentials = {
         email: email.trim(),
         password,
         ...(requiresTwoFactor && twoFactorCode && { twoFactorCode }),
       };
 
-      console.log('[LOGIN] Sending credentials to AuthService...');
       const response = await AuthService.login(credentials, {
-        onConnecting: () => setLoadingMessage('Connecting...'),
-        onRetrying: () => setLoadingMessage('Server waking up, retrying...'),
-        onPersisting: () => setLoadingMessage('Saving session...'),
+        onSlowServer: () => {
+          if (!isMounted.current) return;
+          setLoadingMessage('Server waking up...');
+          setStatusMessage(
+            'The server is waking up. This can take up to a minute on the first sign-in. Still trying...'
+          );
+        },
+        onRetrying: () => {
+          if (!isMounted.current) return;
+          setLoadingMessage('Still trying...');
+          setStatusMessage('The server is still waking up. Trying once more...');
+        },
+        onPersisting: () => {
+          if (!isMounted.current) return;
+          setLoadingMessage('Saving session...');
+        },
       });
-      console.log('[LOGIN] AuthService response:', response);
 
       if (response.requiresTwoFactor && !requiresTwoFactor) {
         setRequiresTwoFactor(true);
+        setStatusMessage('Enter your two-factor code to continue.');
       } else {
-        console.log('[LOGIN] User role from response:', response.user?.role);
-        console.log('[LOGIN] Full user object:', response.user);
-
-        if (response.user) {
-          console.log('[LOGIN] User data:', {
-            role: response.user.role,
-            allRoles: response.user.allRoles,
-            primaryUserRole: response.user.primaryUserRole,
-            isAdminUser: response.user.isAdminUser,
-          });
-
-          // Check if user has admin privileges using dual role system
-          const hasAdminRole =
-            response.user.isAdminUser ||
-            response.user.allRoles?.some((role: string) =>
-              ['admin', 'moderator', 'super_admin'].includes(role.toLowerCase())
-            ) ||
-            ['admin', 'moderator', 'super_admin'].includes(response.user.role?.toLowerCase());
-
-          console.log('[LOGIN] Has admin role:', hasAdminRole);
-
-          // For regular login, always go to profile first.
-          // Admin portal is disabled in this app; see src/config/features.ts.
-          const destination =
-            typeof redirect === 'string' && redirect.startsWith('/')
-              ? decodeURIComponent(redirect)
-              : '/profile';
-          console.log('[LOGIN] Redirecting after login to:', destination);
-          router.replace(destination);
-        } else {
-          console.log('[LOGIN] No user data, redirecting to profile');
-          router.replace(
-            typeof redirect === 'string' && redirect.startsWith('/')
-              ? decodeURIComponent(redirect)
-              : '/profile'
-          );
-        }
+        // Admin portal is disabled in this app; see src/config/features.ts.
+        const destination =
+          typeof redirect === 'string' && redirect.startsWith('/')
+            ? decodeURIComponent(redirect)
+            : '/profile';
+        router.replace(destination);
       }
     } catch (error: unknown) {
       if (__DEV__ && !isRetryableLoginError(error)) {
-        console.warn('[LOGIN] Login error:', error);
+        console.warn('[LOGIN] Login error:', error instanceof Error ? error.message : error);
       }
-
-      if (isSecureStorageError(error)) {
-        Alert.alert(
-          'Session Storage Unavailable',
-          'Your sign-in succeeded but this build cannot save your session securely. Rebuild the dev client with native modules included:\n\nnpx expo run:ios',
-          [{ text: 'OK' }]
-        );
-      } else {
-        Alert.alert('Login Failed', getLoginErrorMessage(error));
+      if (isMounted.current) {
+        setStatusMessage(null);
+        setLoginError(getLoginErrorMessage(error));
       }
-      } finally {
-      setIsLoading(false);
-      setLoadingMessage('Sign In');
+    } finally {
+      if (isMounted.current) {
+        setIsLoading(false);
+        setLoadingMessage('Sign In');
+      }
     }
   };
 
@@ -200,6 +189,28 @@ export default function LoginScreen() {
               <Text style={styles.buttonText}>Sign In</Text>
             )}
           </TouchableOpacity>
+
+          {isLoading && statusMessage ? (
+            <Text style={styles.statusText} accessibilityLiveRegion="polite">
+              {statusMessage}
+            </Text>
+          ) : null}
+
+          {!isLoading && loginError ? (
+            <View style={styles.errorBox} accessibilityRole="alert">
+              <Text style={styles.errorTitle}>Sign in failed</Text>
+              <Text style={styles.errorText}>{loginError}</Text>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={handleLogin}
+                accessibilityRole="button"
+                accessibilityLabel="Try Again"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.retryButtonText}>Try Again</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
 
           <TouchableOpacity
             style={styles.linkButton}
@@ -316,6 +327,43 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: typography.sizes.base,
+    fontWeight: typography.weights.semibold,
+    color: colors.white,
+  },
+  statusText: {
+    marginTop: spacing.md,
+    fontSize: typography.sizes.sm,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  errorBox: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    backgroundColor: colors.white,
+  },
+  errorTitle: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.danger,
+    marginBottom: spacing.xs,
+  },
+  errorText: {
+    fontSize: typography.sizes.sm,
+    color: colors.text,
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    marginTop: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.primary[600],
+  },
+  retryButtonText: {
+    fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
     color: colors.white,
   },

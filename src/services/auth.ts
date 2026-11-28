@@ -16,6 +16,10 @@ import {
 import { ValidationUtils } from '../utils/validation';
 import { isRetryableLoginError, isTimeoutError } from '../types/api';
 import { resolveLocalApiUser } from './localUserSession';
+import { runLoginAttempts, withDeadline } from './loginAttempts';
+
+/** Each SecureStore write has its own 5s timeout; this caps the whole session save. */
+const SESSION_PERSIST_TIMEOUT_MS = 20000;
 
 let authQueryClient: QueryClient | null = null;
 
@@ -65,7 +69,9 @@ export interface User {
 export interface LoginOptions {
   /** Called when the login request is about to be sent. */
   onConnecting?: () => void;
-  /** Called before a single automatic retry after a timeout (e.g. Azure cold start). */
+  /** Called once if the server hasn't answered after a few seconds (Render cold start). */
+  onSlowServer?: () => void;
+  /** Called before a single automatic retry after a timeout, network or 5xx error. */
   onRetrying?: () => void;
   /** Called before persisting tokens and user session locally. */
   onPersisting?: () => void;
@@ -104,39 +110,34 @@ export class AuthService {
       email: credentials.email.trim().toLowerCase(),
     };
 
-    const postLogin = async (): Promise<AuthResponse> => {
-      options?.onConnecting?.();
-      const data = await ApiClient.post<RawAuthResponse>('/api/v1/auth/login', normalizedCredentials, {
-        timeout: AUTH_REQUEST_TIMEOUT_MS,
-      });
-      return this.normalizeLoginResponse(data);
-    };
+    options?.onConnecting?.();
 
-    const completeLogin = async (data: AuthResponse): Promise<AuthResponse> => {
-      if (data.accessToken) {
-        options?.onPersisting?.();
-        await this.persistSession(data);
+    const data = await runLoginAttempts(
+      async signal => {
+        const raw = await ApiClient.post<RawAuthResponse>(
+          '/api/v1/auth/login',
+          normalizedCredentials,
+          { timeout: AUTH_REQUEST_TIMEOUT_MS, signal }
+        );
+        return this.normalizeLoginResponse(raw);
+      },
+      {
+        isRetryable: isRetryableLoginError,
+        onSlow: options?.onSlowServer,
+        onRetrying: () => {
+          if (__DEV__) {
+            console.warn('[AUTH] Login failed (timeout, network or server error), retrying once');
+          }
+          options?.onRetrying?.();
+        },
       }
-      return data;
-    };
+    );
 
-    try {
-      const data = await postLogin();
-      return await completeLogin(data);
-    } catch (error: unknown) {
-      if (!isRetryableLoginError(error)) {
-        throw error;
-      }
-
-      if (__DEV__) {
-        console.warn('[AUTH] Login failed (timeout or server error), retrying once');
-      }
-
-      options?.onRetrying?.();
-
-      const data = await postLogin();
-      return await completeLogin(data);
+    if (data.accessToken) {
+      options?.onPersisting?.();
+      await withDeadline(() => this.persistSession(data), SESSION_PERSIST_TIMEOUT_MS);
     }
+    return data;
   }
 
   private static authResponseToApiUser(data: AuthResponse): ApiUserPayload {

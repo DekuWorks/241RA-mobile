@@ -22,7 +22,8 @@ Notes for Reviewer
   Password: marcus2025
 - Phone Number is optional on Create Account and Profile edit (Guideline 5.1.1(v)).
 - “Sign In Here” on Create Account is tappable on iPad (Guideline 2.1).
-- ATT: This app does not track users across apps/websites. ATT framework removed from this build; App Privacy does not declare tracking (Guideline 2.1 Information Needed — Aug 2026).
+- ATT: This app does not track users across apps/websites. There is no ATT framework or prompt in this build; App Privacy does not declare tracking.
+- Login loading (Guideline 2.1(a), 12 Aug 2026 — "kept loading indefinitely upon login"): fixed in this build. Our API host sleeps when idle, so the first sign-in after a quiet period can take up to about a minute. The login screen now says "The server is waking up… Still trying", retries once, and always stops within about 75 seconds: it either opens the profile or shows "Sign in failed" with a Try Again button. It no longer spins forever. A second sign-in is normally a few seconds.
 - Missing-person data: user/organisation-generated cases and sightings; staff approval (IsApproved) before verified publication; no exclusive law-enforcement partnership claimed — users are directed to 911 / local LE for emergencies. Full answers are in Resolution Center reply (store-assets/APP_REVIEW_REPLY.txt).
 - App icon: current black 241 Runners mark (traffic light + green nav arrow; opaque RGB 1024).
 - This account already has a sample runner profile (“Alex Reviewer”) and a private demo safety case for testing Report a Sighting.
@@ -31,7 +32,7 @@ Notes for Reviewer
 - Report a new case: Cases → “Report Case” or Profile → “Report a Safety Case”.
 - Map: open Map to view public missing-person markers.
 - Website (same credentials): https://241runnersawareness.org/login
-- Version under review: 1.0.1 (new production build after ATT removal + icon update).
+- Version under review: 1.0.1 — new production build with the login loading fix (previous build 169 has expired and is not used).
 
 Ops note (not for ASC paste): live API host must be Running before reviewers can sign in.
 See store-assets/SMOKE_TEST_STATUS.md if login fails with network/API errors.

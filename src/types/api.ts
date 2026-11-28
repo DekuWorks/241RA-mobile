@@ -139,6 +139,11 @@ export function isRetryableLoginError(error: unknown): boolean {
     return true;
   }
 
+  // A sleeping Render host can drop the first connection before it is ready.
+  if (error instanceof Error && error.message.startsWith('Network error')) {
+    return true;
+  }
+
   return false;
 }
 
@@ -175,17 +180,16 @@ export function getLoginErrorMessage(error: unknown): string {
     if (error.message.includes('Network Error')) {
       return 'Network error. Please check your connection and try again.';
     }
-    if (isTimeoutError(error)) {
-      return 'The server took too long to respond. Please check your connection and try again.';
-    }
     if (
-      error.message.includes('Failed to store') &&
-      error.message.includes('securely')
+      (error.message.includes('Failed to store') && error.message.includes('securely')) ||
+      error.message.includes('Secure storage timed out')
     ) {
-      return 'Could not save your session on this device. Rebuild the app with: npx expo run:ios';
+      return __DEV__
+        ? 'Could not save your session on this device. Rebuild the dev client with native modules included.'
+        : 'Could not save your session on this device. Please try again.';
     }
-    if (error.message.includes('Secure storage timed out')) {
-      return 'Could not save your session on this device. Rebuild the app with: npx expo run:ios';
+    if (isTimeoutError(error)) {
+      return 'The server is still waking up and did not respond in time. Please wait a moment and try again.';
     }
     if (!error.message.includes('[object Object]')) {
       return error.message;
