@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { colors, spacing, typography, radii } from '../../theme/tokens';
+import { AdminService } from '../../services/admin';
 import { AuthService } from '../../services/auth';
 import { UserDataService } from '../../services/userData';
 import { NotificationService } from '../../services/notifications';
-import { RealtimeSyncService } from '../../services/realtimeSync';
 
 // SimpleCard component for metrics display
 interface SimpleCardProps {
@@ -368,19 +368,6 @@ const getRoleColor = (role: string) => {
       return colors.warning[600];
     case 'moderator':
       return colors.info[600];
-    default:
-      return colors.gray[600];
-  }
-};
-
-const getSystemHealthColor = (health: string) => {
-  switch (health) {
-    case 'healthy':
-      return colors.success[600];
-    case 'warning':
-      return colors.warning[600];
-    case 'critical':
-      return colors.error;
     default:
       return colors.gray[600];
   }

@@ -10,26 +10,10 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { colors, spacing, typography, radii } from '../../theme/tokens';
-import { AdminService } from '../../services/admin';
+import { AdminProfile, AdminService } from '../../services/admin';
 import { AuthService } from '../../services/auth';
 import { UserDataService } from '../../services/userData';
 import { NotificationService } from '../../services/notifications';
-
-interface AdminProfile {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: 'admin' | 'moderator' | 'super_admin';
-  isActive: boolean;
-  permissions: string[];
-  createdAt: string;
-  lastLoginAt?: string;
-  loginCount: number;
-  actionsPerformed: number;
-  casesManaged: number;
-  usersManaged: number;
-}
 
 interface AdminActivity {
   id: string;
@@ -106,11 +90,11 @@ export default function AdminProfileScreen() {
     color = colors.primary[600],
   }: {
     title: string;
-    value: number;
+    value?: number;
     color?: string;
   }) => (
     <View style={[styles.statCard, { borderLeftColor: color }]}>
-      <Text style={styles.statValue}>{value.toLocaleString()}</Text>
+      <Text style={styles.statValue}>{value === undefined ? '—' : value.toLocaleString()}</Text>
       <Text style={styles.statTitle}>{title}</Text>
     </View>
   );
@@ -187,7 +171,7 @@ export default function AdminProfileScreen() {
       <View style={styles.permissionsSection}>
         <Text style={styles.sectionTitle}>Your Permissions</Text>
         <View style={styles.permissionsGrid}>
-          {profile.permissions.map((permission, index) => (
+          {(profile.permissions ?? []).map((permission, index) => (
             <PermissionBadge key={index} permission={permission} />
           ))}
         </View>

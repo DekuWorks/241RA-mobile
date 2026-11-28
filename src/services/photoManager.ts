@@ -298,16 +298,10 @@ export class PhotoManager {
    * Get image dimensions
    */
   static async getImageDimensions(
-    imageUri: string
+    _imageUri: string
   ): Promise<{ width: number; height: number } | null> {
-    try {
-      // This is a simplified implementation
-      // In a real app, you'd use a library like react-native-image-size
-      return { width: 1920, height: 1080 }; // Placeholder
-    } catch (error) {
-      console.error('Error getting image dimensions:', error);
-      return null;
-    }
+    // Placeholder until a dimensions library (e.g. react-native-image-size) is added.
+    return { width: 1920, height: 1080 };
   }
 
   /**

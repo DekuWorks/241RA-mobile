@@ -5,7 +5,7 @@
  * Run this script to get step-by-step instructions for configuring external services
  */
 
-const readline = require('readline');
+import readline from 'node:readline';
 
 const rl = readline.createInterface({
   input: process.stdin,

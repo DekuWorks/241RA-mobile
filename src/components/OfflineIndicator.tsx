@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import * as Network from 'expo-network';
-import { colors, spacing, typography, radii } from '../theme/tokens';
+import { colors, spacing, typography } from '../theme/tokens';
 
 export function OfflineIndicator() {
   const [isConnected, setIsConnected] = useState(true);

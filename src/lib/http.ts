@@ -59,7 +59,7 @@ http.interceptors.response.use(
             return http(originalRequest);
           }
         }
-      } catch (refreshError) {
+      } catch {
         // Refresh failed, clear tokens
         await SecureTokenService.clearAll();
         console.warn('Token refresh failed, user needs to re-authenticate');

@@ -28,11 +28,11 @@ export default function PortalUsersScreen() {
   const [showBulkActions, setShowBulkActions] = useState(false);
 
   // Advanced Filters
-  const [dateRange, setDateRange] = useState<{ start: string; end: string }>({
+  const [dateRange] = useState<{ start: string; end: string }>({
     start: '',
     end: '',
   });
-  const [activityLevel, setActivityLevel] = useState<string>('');
+  const [activityLevel] = useState<string>('');
 
   // CRUD Modal States
   const [showCreateModal, setShowCreateModal] = useState(false);

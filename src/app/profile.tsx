@@ -16,14 +16,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { colors, spacing, typography, radii } from '../theme/tokens';
-import { AuthService, User } from '../services/auth';
+import { AuthService } from '../services/auth';
 import { NotificationService } from '../services/notifications';
-import { APP_CONSTANTS } from '../config/constants';
 import { FEATURES } from '../config/features';
 import { TwoFactorSetup } from '../components/TwoFactorSetup';
-import { signalRService } from '../services/signalR';
 import * as ImagePicker from 'expo-image-picker';
-import { UserProfileService, UserProfile } from '../services/userProfile';
+import { UserProfileService } from '../services/userProfile';
 import { EnhancedRunnerProfileService } from '../services/enhancedRunnerProfile';
 import { PhotoManager } from '../services/photoManager';
 import { ValidationUtils } from '../utils/validation';
@@ -41,8 +39,6 @@ import {
   CreateEnhancedRunnerProfileData,
   UpdateEnhancedRunnerProfileData,
   NotificationSettings,
-  PhotoUploadProgress,
-  EYE_COLORS,
 } from '../types/enhancedRunnerProfile';
 import RunnerProfileForm from '../components/RunnerProfileForm';
 import {
@@ -57,14 +53,13 @@ export default function ProfileScreen() {
   const [showTwoFactorSetup, setShowTwoFactorSetup] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
-  const [hasRunnerProfile, setHasRunnerProfile] = useState(false);
+  const [, setHasRunnerProfile] = useState(false);
   const [caseStats, setCaseStats] = useState({
     totalCases: 0,
     activeCases: 0,
     resolvedCases: 0,
   });
   const [showCreateRunnerForm, setShowCreateRunnerForm] = useState(false);
-  const [showRunnerPhotos, setShowRunnerPhotos] = useState(false);
   const [isEditingRole, setIsEditingRole] = useState(false);
   const [selectedRole, setSelectedRole] = useState<string>('');
 
@@ -433,7 +428,7 @@ export default function ProfileScreen() {
                     '',
                     'numeric'
                   );
-                } catch (error) {
+                } catch {
                   Alert.alert('Error', 'Failed to disable two-factor authentication');
                 }
               },
@@ -441,7 +436,7 @@ export default function ProfileScreen() {
           ]
         );
       }
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to update two-factor authentication settings');
     }
   };
@@ -1032,7 +1027,7 @@ export default function ProfileScreen() {
         year: 'numeric',
         month: 'long',
       });
-    } catch (error) {
+    } catch {
       return 'Unknown';
     }
   };
@@ -1741,39 +1736,10 @@ export default function ProfileScreen() {
       } else {
         Alert.alert('Error', 'Cannot open this URL');
       }
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to open URL');
     }
   };
-
-  const renderNavigationSection = () => (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Quick Actions</Text>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/cases')}>
-        <Text style={styles.menuItemText}>View Cases</Text>
-        <Text style={styles.menuItemArrow}>›</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/map')}>
-        <Text style={styles.menuItemText}>Map View</Text>
-        <Text style={styles.menuItemArrow}>›</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/report-case')}>
-        <Text style={styles.menuItemText}>Report a Safety Case</Text>
-        <Text style={styles.menuItemArrow}>›</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/cases')}>
-        <Text style={styles.menuItemText}>Report a Sighting</Text>
-        <Text style={styles.menuItemArrow}>›</Text>
-      </TouchableOpacity>
-      <Text style={styles.quickActionHint}>
-        To report a sighting: open Cases, select a case, then tap Report a Sighting.
-      </Text>
-      <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/')}>
-        <Text style={styles.menuItemText}>Home</Text>
-        <Text style={styles.menuItemArrow}>›</Text>
-      </TouchableOpacity>
-    </View>
-  );
 
   const renderAppSection = () => (
     <View style={styles.section}>
@@ -2178,11 +2144,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: spacing.lg,
   },
-  createRunnerButtonText: {
-    color: colors.white,
-    fontSize: typography.sizes.base,
-    fontWeight: typography.weights.semibold,
-  },
   mapSectionDescription: {
     fontSize: typography.sizes.sm,
     color: colors.gray[600],
@@ -2486,28 +2447,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.semibold,
     color: colors.gray[900],
   },
-  photoUploadButton: {
-    backgroundColor: colors.primary[600],
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
-  },
-  photoUploadButtonText: {
-    color: colors.white,
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.medium,
-  },
-  photosGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  photoItem: {
-    width: '48%',
-    aspectRatio: 1,
-    marginBottom: spacing.md,
-    position: 'relative',
-  },
   photoThumbnail: {
     width: '100%',
     height: '100%',
@@ -2520,43 +2459,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.xs,
   },
-  photoActionButton: {
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    padding: spacing.xs,
-    borderRadius: radii.sm,
-  },
-  photoActionText: {
-    color: colors.white,
-    fontSize: typography.sizes.sm,
-  },
-  primaryBadge: {
-    position: 'absolute',
-    top: spacing.xs,
-    left: spacing.xs,
-    backgroundColor: colors.primary[600],
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.sm,
-  },
-  primaryBadgeText: {
-    color: colors.white,
-    fontSize: typography.sizes.xs,
-    fontWeight: typography.weights.medium,
-  },
-  noPhotosContainer: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-  },
-  noPhotosText: {
-    fontSize: typography.sizes.base,
-    color: colors.gray[600],
-    marginBottom: spacing.sm,
-  },
-  noPhotosDescription: {
-    fontSize: typography.sizes.sm,
-    color: colors.gray[500],
-    textAlign: 'center',
-  },
   uploadProgressContainer: {
     marginTop: spacing.md,
     padding: spacing.md,
@@ -2567,17 +2469,6 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.sm,
     color: colors.gray[700],
     marginBottom: spacing.sm,
-  },
-  progressBar: {
-    height: 4,
-    backgroundColor: colors.gray[200],
-    borderRadius: radii.sm,
-    marginBottom: spacing.sm,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primary[600],
-    borderRadius: radii.sm,
   },
   uploadProgressPercent: {
     fontSize: typography.sizes.sm,
@@ -2854,17 +2745,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   // Modal Styles
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
   modalContent: {
     backgroundColor: colors.white,
     borderRadius: radii.lg,
@@ -2884,11 +2764,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray[200],
-  },
-  modalTitle: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.semibold,
-    color: colors.gray[900],
   },
   modalCloseButton: {
     width: 32,
@@ -2939,32 +2814,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.gray[200],
-  },
-  modalCancelButton: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.gray[100],
-    borderRadius: radii.md,
-    alignItems: 'center',
-    marginRight: spacing.sm,
-  },
-  modalCancelButtonText: {
-    color: colors.gray[700],
-    fontSize: typography.sizes.base,
-    fontWeight: typography.weights.medium,
-  },
-  modalSaveButton: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.primary[600],
-    borderRadius: radii.md,
-    alignItems: 'center',
-    marginLeft: spacing.sm,
-  },
-  modalSaveButtonText: {
-    color: colors.white,
-    fontSize: typography.sizes.base,
-    fontWeight: typography.weights.medium,
   },
   // Account Deletion Styles
   deleteAccountButton: {

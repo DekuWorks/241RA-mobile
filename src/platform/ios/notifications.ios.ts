@@ -9,6 +9,7 @@ import { logEvent, recordError } from '../../lib/crash';
 // Conditional Firebase import for iOS builds
 let messaging: any = null;
 try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional native module, absent from this build
   messaging = require('@react-native-firebase/messaging').default;
 } catch {
   console.warn('Firebase Messaging not available in iOS build');

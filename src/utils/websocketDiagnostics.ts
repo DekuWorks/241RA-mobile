@@ -12,12 +12,29 @@ export interface WebSocketDiagnosticInfo {
   timestamp: string;
 }
 
+export interface SignalRCloseDetails {
+  code?: number;
+  reason?: string;
+  wasClean?: boolean;
+}
+
+/** SignalR hands close/reconnect handlers a plain Error; some transports attach WebSocket close fields. */
+export function readCloseDetails(error: Error | undefined): SignalRCloseDetails {
+  if (!error) return {};
+  return {
+    code: 'code' in error && typeof error.code === 'number' ? error.code : undefined,
+    reason: 'reason' in error && typeof error.reason === 'string' ? error.reason : undefined,
+    wasClean:
+      'wasClean' in error && typeof error.wasClean === 'boolean' ? error.wasClean : undefined,
+  };
+}
+
 export class WebSocketDiagnostics {
   private static retryCount = 0;
   private static lastError: string | null = null;
   private static lastErrorCode: number | null = null;
 
-  static recordError(error: string, code?: number): void {
+  static recordError(error: string, code?: number, details?: unknown): void {
     this.lastError = error;
     this.lastErrorCode = code || null;
     this.retryCount++;
@@ -25,6 +42,7 @@ export class WebSocketDiagnostics {
     console.error('WebSocket Error Recorded:', {
       error,
       code,
+      details,
       retryCount: this.retryCount,
       timestamp: new Date().toISOString(),
     });

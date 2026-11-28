@@ -345,7 +345,12 @@ export class AuthService {
 
       const phoneNumber = signupData.phoneNumber?.trim() || undefined;
 
-      const data = await ApiClient.post('/api/v1/auth/register', {
+      const data = await ApiClient.post<{
+        success?: boolean;
+        message?: string;
+        user?: unknown;
+        error?: { message?: string };
+      }>('/api/v1/auth/register', {
         email: signupData.email.toLowerCase().trim(),
         password: signupData.password,
         firstName: ValidationUtils.sanitizeInput(signupData.firstName),

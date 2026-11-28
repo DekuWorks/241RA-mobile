@@ -16,7 +16,6 @@ import { EnhancedRunnerProfileService } from '../../services/enhancedRunnerProfi
 import {
   EnhancedRunnerProfile,
   CreateEnhancedRunnerProfileData,
-  UpdateEnhancedRunnerProfileData,
 } from '../../types/enhancedRunnerProfile';
 import RunnerProfileForm from '../../components/RunnerProfileForm';
 import PhotoUpload from '../../components/PhotoUpload';

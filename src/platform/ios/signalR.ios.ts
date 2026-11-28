@@ -9,7 +9,7 @@ import { API_BASE } from '../../config/api';
 import { SecureTokenService } from '../../services/secureTokens';
 import { logEvent } from '../../lib/crash';
 import { QueryClient } from '@tanstack/react-query';
-import { WebSocketDiagnostics } from '../../utils/websocketDiagnostics';
+import { WebSocketDiagnostics, readCloseDetails } from '../../utils/websocketDiagnostics';
 import { UserDataService } from '../../services/userData';
 
 export class IOSSignalRService {
@@ -97,9 +97,6 @@ export class IOSSignalRService {
             'User-Agent': '241Runners-Mobile-iOS/1.0.0',
             'X-Platform': 'ios',
           },
-          // iOS-specific keep-alive settings
-          keepAliveIntervalInMilliseconds: 30000,
-          serverTimeoutInMilliseconds: 30000,
         })
         .withAutomaticReconnect({
           nextRetryDelayInMilliseconds: retryContext => {
@@ -166,43 +163,45 @@ export class IOSSignalRService {
     if (!this.connection) return;
 
     this.connection.onclose(error => {
+      const close = readCloseDetails(error);
       console.log('iOS SignalR connection closed:', error);
 
       if (error) {
         console.error('iOS SignalR close error:', {
-          code: error.code,
-          reason: error.reason,
-          wasClean: error.wasClean,
+          code: close.code,
+          reason: close.reason,
+          wasClean: close.wasClean,
         });
 
         // iOS-specific error handling
-        if (error.code === 1006) {
+        if (close.code === 1006) {
           console.warn('iOS WebSocket 1006: Abnormal closure');
-          WebSocketDiagnostics.recordError('iOS WebSocket 1006: Abnormal closure', error.code);
+          WebSocketDiagnostics.recordError('iOS WebSocket 1006: Abnormal closure', close.code);
           logEvent('ios_websocket_1006', {
             error: 'Abnormal closure - iOS network issue',
-            code: error.code,
+            code: close.code,
           });
 
           // iOS-specific reconnection strategy
           this.handleIOSReconnection();
         } else {
-          WebSocketDiagnostics.recordError(`iOS WebSocket error ${error.code}`, error.code);
+          WebSocketDiagnostics.recordError(`iOS WebSocket error ${close.code}`, close.code);
         }
       }
 
       logEvent('ios_signalr_disconnected', {
         error: error?.message || 'unknown',
-        code: error?.code,
-        wasClean: error?.wasClean,
+        code: close.code,
+        wasClean: close.wasClean,
       });
     });
 
     this.connection.onreconnecting(error => {
+      const close = readCloseDetails(error);
       console.log('iOS SignalR reconnecting:', error);
       logEvent('ios_signalr_reconnecting', {
         error: error?.message || 'unknown',
-        code: error?.code,
+        code: close.code,
       });
     });
 
@@ -230,19 +229,19 @@ export class IOSSignalRService {
     this.connection.on('caseUpdated', (payload: any) => {
       console.log('iOS: Case updated via SignalR:', payload);
       logEvent('ios_signalr_case_updated', { caseId: payload.id });
-      this.invalidateQueries(['cases', 'case', payload.id]);
+      this.invalidateQueries([['cases'], ['case', payload.id]]);
     });
 
     this.connection.on('newCase', (payload: any) => {
       console.log('iOS: New case via SignalR:', payload);
       logEvent('ios_signalr_new_case', { caseId: payload.id });
-      this.invalidateQueries(['cases']);
+      this.invalidateQueries([['cases']]);
     });
 
     this.connection.on('adminNotice', (payload: any) => {
       console.log('iOS: Admin notice via SignalR:', payload);
       logEvent('ios_signalr_admin_notice', { noticeId: payload.id });
-      this.invalidateQueries(['user']);
+      this.invalidateQueries([['user']]);
     });
 
     // Add other event handlers as needed...

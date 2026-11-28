@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -201,7 +201,7 @@ export default function PhotoUpload({
     setShowPhotoModal(true);
   };
 
-  const renderPhoto = (photo: (typeof photos)[0], index: number) => (
+  const renderPhoto = (photo: (typeof photos)[0]) => (
     <View key={photo.id} style={styles.photoContainer}>
       <TouchableOpacity
         style={styles.photoWrapper}
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   uploadButtonText: {
     fontSize: 32,
     color: colors.primary[600],
-    fontWeight: typography.weights.light,
+    fontWeight: typography.weights.normal,
     marginBottom: spacing.xs,
   },
   uploadButtonLabel: {

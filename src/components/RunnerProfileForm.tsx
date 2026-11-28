@@ -19,7 +19,6 @@ import {
   ValidationError,
 } from '../types/runnerProfile';
 import { RunnerValidationUtils } from '../utils/runnerValidation';
-import PhotoUpload from './PhotoUpload';
 
 interface RunnerProfileFormProps {
   initialData?: Partial<CreateRunnerProfileData>;

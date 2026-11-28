@@ -4,12 +4,11 @@
  */
 
 import * as signalR from '@microsoft/signalr';
-import { Platform } from 'react-native';
 import { API_BASE } from '../../config/api';
 import { SecureTokenService } from '../../services/secureTokens';
 import { logEvent } from '../../lib/crash';
 import { QueryClient } from '@tanstack/react-query';
-import { WebSocketDiagnostics } from '../../utils/websocketDiagnostics';
+import { WebSocketDiagnostics, readCloseDetails } from '../../utils/websocketDiagnostics';
 import { UserDataService } from '../../services/userData';
 
 export class AndroidSignalRService {
@@ -100,9 +99,6 @@ export class AndroidSignalRService {
             'Cache-Control': 'no-cache',
             'X-Platform': 'android',
           },
-          // Android-specific keep-alive settings
-          keepAliveIntervalInMilliseconds: 15000,
-          serverTimeoutInMilliseconds: 60000,
         })
         .withAutomaticReconnect({
           nextRetryDelayInMilliseconds: retryContext => {
@@ -179,43 +175,45 @@ export class AndroidSignalRService {
     if (!this.connection) return;
 
     this.connection.onclose(error => {
+      const close = readCloseDetails(error);
       console.log('Android SignalR connection closed:', error);
 
       if (error) {
         console.error('Android SignalR close error:', {
-          code: error.code,
-          reason: error.reason,
-          wasClean: error.wasClean,
+          code: close.code,
+          reason: close.reason,
+          wasClean: close.wasClean,
         });
 
         // Enhanced Android error handling
-        if (error.code === 1006) {
+        if (close.code === 1006) {
           console.warn('Android WebSocket 1006: Abnormal closure');
-          WebSocketDiagnostics.recordError('Android WebSocket 1006: Abnormal closure', error.code);
+          WebSocketDiagnostics.recordError('Android WebSocket 1006: Abnormal closure', close.code);
           logEvent('android_websocket_1006', {
             error: 'Abnormal closure - Android network issue',
-            code: error.code,
+            code: close.code,
           });
 
           // Android-specific reconnection strategy
           this.handleAndroidReconnection();
         } else {
-          WebSocketDiagnostics.recordError(`Android WebSocket error ${error.code}`, error.code);
+          WebSocketDiagnostics.recordError(`Android WebSocket error ${close.code}`, close.code);
         }
       }
 
       logEvent('android_signalr_disconnected', {
         error: error?.message || 'unknown',
-        code: error?.code,
-        wasClean: error?.wasClean,
+        code: close.code,
+        wasClean: close.wasClean,
       });
     });
 
     this.connection.onreconnecting(error => {
+      const close = readCloseDetails(error);
       console.log('Android SignalR reconnecting:', error);
       logEvent('android_signalr_reconnecting', {
         error: error?.message || 'unknown',
-        code: error?.code,
+        code: close.code,
       });
     });
 
@@ -254,19 +252,19 @@ export class AndroidSignalRService {
     this.connection.on('caseUpdated', (payload: any) => {
       console.log('Android: Case updated via SignalR:', payload);
       logEvent('android_signalr_case_updated', { caseId: payload.id });
-      this.invalidateQueries(['cases', 'case', payload.id]);
+      this.invalidateQueries([['cases'], ['case', payload.id]]);
     });
 
     this.connection.on('newCase', (payload: any) => {
       console.log('Android: New case via SignalR:', payload);
       logEvent('android_signalr_new_case', { caseId: payload.id });
-      this.invalidateQueries(['cases']);
+      this.invalidateQueries([['cases']]);
     });
 
     this.connection.on('adminNotice', (payload: any) => {
       console.log('Android: Admin notice via SignalR:', payload);
       logEvent('android_signalr_admin_notice', { noticeId: payload.id });
-      this.invalidateQueries(['user']);
+      this.invalidateQueries([['user']]);
     });
 
     // Add other event handlers as needed...

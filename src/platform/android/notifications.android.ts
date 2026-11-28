@@ -3,14 +3,14 @@
  * Enhanced push notification support for Android devices
  */
 
-import { Platform } from 'react-native';
 import { logEvent, recordError } from '../../lib/crash';
 
 // Conditional Firebase import for Android builds
 let messaging: any = null;
 try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional native module, absent from this build
   messaging = require('@react-native-firebase/messaging').default;
-} catch (error) {
+} catch {
   console.warn('Firebase Messaging not available in Android build');
 }
 

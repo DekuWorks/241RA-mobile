@@ -119,6 +119,7 @@ export default function LoginScreen() {
       >
         <View style={styles.header}>
           <Image
+            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
             source={require('../../assets/icon-white.png')}
             style={styles.logo}
             resizeMode="cover"

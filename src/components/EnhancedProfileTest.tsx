@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors, spacing, typography, radii } from '../theme/tokens';
 import { EnhancedRunnerProfileService } from '../services/enhancedRunnerProfile';
 import { PhotoManager } from '../services/photoManager';
@@ -42,7 +42,7 @@ export const EnhancedProfileTest: React.FC = () => {
 
       // Test 4: Test photo validation
       addTestResult('🧪 Testing photo validation...');
-      const validation = PhotoManager.validatePhoto('test-uri');
+      const validation = await PhotoManager.validateImage('test-uri');
       addTestResult(`✅ Photo validation: ${validation.isValid ? 'Valid' : 'Invalid'}`);
 
       // Test 5: Test age calculation

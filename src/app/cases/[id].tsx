@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { colors, spacing, typography, radii, shadows } from '../../theme/tokens';
+import { colors, spacing, typography, radii } from '../../theme/tokens';
 import { CasesService } from '../../services/cases';
 
 const { width } = Dimensions.get('window');

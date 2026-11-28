@@ -74,8 +74,8 @@ export default function SignupScreen() {
 
     // Phone is optional; validate format only when provided
     if (formData.phoneNumber.trim()) {
-      const cleanPhone = formData.phoneNumber.replace(/[\s\-\(\)]/g, '');
-      if (!/^[\+]?[1-9][\d]{9,14}$/.test(cleanPhone)) {
+      const cleanPhone = formData.phoneNumber.replace(/[\s\-()]/g, '');
+      if (!/^\+?[1-9][\d]{9,14}$/.test(cleanPhone)) {
         newErrors.phoneNumber = 'Please enter a valid phone number (10-15 digits)';
       }
     }
@@ -183,6 +183,7 @@ export default function SignupScreen() {
       >
         <View style={styles.header}>
           <Image
+            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
             source={require('../../assets/icon-white.png')}
             style={styles.logo}
             resizeMode="cover"

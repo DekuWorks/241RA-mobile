@@ -1,11 +1,19 @@
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+
 import { LoginTimeoutError, runLoginAttempts, withDeadline } from './loginAttempts';
 import { ApiRequestError, getLoginErrorMessage, isRetryableLoginError } from '../types/api';
+
+type Attempt<T> = (signal: AbortSignal) => Promise<T>;
 
 const never = () => new Promise<never>(() => undefined);
 
 describe('withDeadline', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   it('rejects and aborts when the request never settles', async () => {
     let signal: AbortSignal | undefined;
@@ -27,8 +35,12 @@ describe('withDeadline', () => {
 });
 
 describe('runLoginAttempts', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   const options = {
     isRetryable: isRetryableLoginError,
@@ -67,16 +79,74 @@ describe('runLoginAttempts', () => {
 
   it('retries once after a 503 and returns the second result', async () => {
     const attempt = jest
-      .fn()
+      .fn<Attempt<string>>()
       .mockRejectedValueOnce(new ApiRequestError(503, 'Something went wrong'))
       .mockResolvedValueOnce('token-response');
     await expect(runLoginAttempts(attempt, options)).resolves.toBe('token-response');
     expect(attempt).toHaveBeenCalledTimes(2);
   });
 
+  it('retries at most once, then surfaces the second failure', async () => {
+    const attempt = jest
+      .fn<Attempt<string>>()
+      .mockRejectedValueOnce(new ApiRequestError(503, 'first'))
+      .mockRejectedValueOnce(new ApiRequestError(502, 'second'));
+    await expect(runLoginAttempts(attempt, options)).rejects.toMatchObject({ status: 502 });
+    expect(attempt).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a 4xx validation error', async () => {
+    const attempt = jest.fn<Attempt<string>>().mockRejectedValue(new ApiRequestError(400, 'bad'));
+    await expect(runLoginAttempts(attempt, options)).rejects.toMatchObject({ status: 400 });
+    expect(attempt).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the retry when too little of the budget is left', async () => {
+    let clock = 0;
+    const onRetrying = jest.fn();
+    const attempt = jest.fn<Attempt<string>>().mockImplementation(async () => {
+      clock = 70000;
+      throw new ApiRequestError(503, 'late failure');
+    });
+    await expect(
+      runLoginAttempts(attempt, { ...options, onRetrying, now: () => clock })
+    ).rejects.toMatchObject({ status: 503 });
+    expect(attempt).toHaveBeenCalledTimes(1);
+    expect(onRetrying).not.toHaveBeenCalled();
+  });
+
+  it('caps the retry at the remaining budget, not a full attempt timeout', async () => {
+    const attempt = jest.fn<Attempt<string>>(never);
+    const result = runLoginAttempts(attempt, options);
+    let settled = false;
+    result.catch(() => undefined).finally(() => {
+      settled = true;
+    });
+    const assertion = expect(result).rejects.toBeInstanceOf(LoginTimeoutError);
+
+    await jest.advanceTimersByTimeAsync(40000);
+    expect(attempt).toHaveBeenCalledTimes(2);
+
+    await jest.advanceTimersByTimeAsync(34999);
+    expect(settled).toBe(false);
+
+    await jest.advanceTimersByTimeAsync(1);
+    await assertion;
+    expect(settled).toBe(true);
+  });
+
+  it('does not fire the slow notice when login answers quickly', async () => {
+    const onSlow = jest.fn();
+    await expect(
+      runLoginAttempts(() => Promise.resolve('ok'), { ...options, onSlow })
+    ).resolves.toBe('ok');
+    await jest.advanceTimersByTimeAsync(10000);
+    expect(onSlow).not.toHaveBeenCalled();
+  });
+
   it('retries once after a network error', async () => {
     const attempt = jest
-      .fn()
+      .fn<Attempt<string>>()
       .mockRejectedValueOnce(new Error('Network error. Please check your connection.'))
       .mockResolvedValueOnce('ok');
     await expect(runLoginAttempts(attempt, options)).resolves.toBe('ok');

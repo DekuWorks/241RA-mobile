@@ -3,6 +3,27 @@ import { mapApiUserToProfile, unwrapApiUser } from './apiUserMapper';
 import { AuthService } from './auth';
 import { RealtimeSyncService } from './realtimeSync';
 
+/** Raw payloads from admin endpoints that this service reshapes. */
+interface AdminStatsResponse {
+  totals?: { cases?: number; missing?: number; resolved?: number; users?: number };
+}
+
+interface AdminUserRecord {
+  id: string | number;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  role: string;
+  isActive?: boolean;
+  createdAt?: string;
+  lastLoginAt?: string;
+  actionsPerformed?: number;
+}
+
+interface AdminUsersResponse {
+  users?: AdminUserRecord[];
+}
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -20,21 +41,24 @@ export interface AdminUser {
   usersManaged?: number;
 }
 
+/** Built from /api/v1/auth/me, which does not return permissions or activity counters. */
 export interface AdminProfile {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
-  role: 'admin' | 'moderator' | 'super_admin';
+  role: string;
   additionalRoles?: string[];
-  isActive: boolean;
-  permissions: string[];
-  createdAt: string;
+  isActive?: boolean;
+  phoneNumber?: string;
+  profileImageUrl?: string;
+  permissions?: string[];
+  createdAt?: string;
   lastLoginAt?: string;
-  loginCount: number;
-  actionsPerformed: number;
-  casesManaged: number;
-  usersManaged: number;
+  loginCount?: number;
+  actionsPerformed?: number;
+  casesManaged?: number;
+  usersManaged?: number;
 }
 
 export interface AdminActivity {
@@ -194,7 +218,7 @@ export class AdminService {
     try {
       this.validateAdminAccess();
       // Use the existing /api/v1/Admin/activity endpoint
-      const data = await ApiClient.get('/api/v1/Admin/activity');
+      const data = await ApiClient.get<{ data?: unknown[] }>('/api/v1/Admin/activity');
 
       // Handle the real API response structure
       if (data && data.data && Array.isArray(data.data)) {
@@ -282,7 +306,7 @@ export class AdminService {
   static async getDashboardStats(): Promise<DashboardStats> {
     try {
       // Use the existing /api/v1/Admin/stats endpoint
-      const data = await ApiClient.get('/api/v1/Admin/stats');
+      const data = await ApiClient.get<AdminStatsResponse>('/api/v1/Admin/stats');
 
       // Handle the real API response structure
       if (data && typeof data === 'object' && data.totals) {
@@ -325,14 +349,14 @@ export class AdminService {
       this.validateAdminAccess();
       console.log('Fetching portal stats from:', '/api/v1/Admin/stats');
 
-      const data = await ApiClient.get('/api/v1/Admin/stats');
+      const data = await ApiClient.get<AdminStatsResponse>('/api/v1/Admin/stats');
       console.log('Portal stats response:', data);
 
       // Try to get users and runners count from users endpoint if not in stats
       let totalUsersCount = 17; // Default to known value
       let runnersCount = 5; // Default to known value - we know there are 5 runners
       try {
-        const usersData = await ApiClient.get('/api/v1/Admin/users-debug');
+        const usersData = await ApiClient.get<AdminUsersResponse>('/api/v1/Admin/users-debug');
         if (usersData && usersData.users) {
           // Get total users count
           totalUsersCount = usersData.users.length;
@@ -423,7 +447,7 @@ export class AdminService {
         ? `/api/v1/Admin/runners?${queryString}`
         : '/api/v1/Admin/runners';
 
-      const data = await ApiClient.get(endpoint);
+      const data = await ApiClient.get<{ runners?: unknown[]; total?: number }>(endpoint);
       console.log('Runners response:', data);
 
       return {
@@ -464,12 +488,12 @@ export class AdminService {
       params.append('limit', filters.limit.toString());
     }
 
-    const data = await ApiClient.get(`/api/v1/Admin/cases?${params.toString()}`);
+    const data = await ApiClient.get<{ cases: AdminCase[]; total: number; page: number; limit: number }>(`/api/v1/Admin/cases?${params.toString()}`);
     return data;
   }
 
   static async updateCaseStatus(caseId: string, status: string): Promise<AdminCase> {
-    const data = await ApiClient.patch(`/api/v1/Admin/cases/${caseId}/status`, { status });
+    const data = await ApiClient.patch<AdminCase>(`/api/v1/Admin/cases/${caseId}/status`, { status });
 
     // The backend should trigger SignalR events automatically
     // This ensures real-time updates across all connected clients
@@ -482,7 +506,7 @@ export class AdminService {
   }
 
   static async updateCasePriority(caseId: string, priority: string): Promise<AdminCase> {
-    const data = await ApiClient.patch(`/api/v1/Admin/cases/${caseId}/priority`, { priority });
+    const data = await ApiClient.patch<AdminCase>(`/api/v1/Admin/cases/${caseId}/priority`, { priority });
 
     // The backend should trigger SignalR events automatically
     // This ensures real-time updates across all connected clients
@@ -508,7 +532,7 @@ export class AdminService {
   }
 
   static async getCaseDetails(caseId: string): Promise<AdminCase> {
-    const data = await ApiClient.get(`/api/v1/Admin/cases/${caseId}`);
+    const data = await ApiClient.get<AdminCase>(`/api/v1/Admin/cases/${caseId}`);
     return data;
   }
 
@@ -524,7 +548,7 @@ export class AdminService {
       this.validateAdminAccess();
 
       // Use the existing /api/v1/Admin/users-debug endpoint
-      const data = await ApiClient.get('/api/v1/Admin/users-debug');
+      const data = await ApiClient.get<AdminUsersResponse>('/api/v1/Admin/users-debug');
 
       // Transform the API response to match our expected format
       let users = data.users || [];
@@ -590,7 +614,7 @@ export class AdminService {
       console.log(`Updating user ${userId} role to ${role}`);
 
       // Use the existing user update endpoint
-      const result = await ApiClient.patch(`/api/v1/Admin/users/${userId}`, { role });
+      const result = await ApiClient.patch<AdminUser>(`/api/v1/Admin/users/${userId}`, { role });
       console.log('Role update result:', result);
 
       // The backend should trigger SignalR events automatically
@@ -619,7 +643,7 @@ export class AdminService {
       console.log(`Toggling user ${userId} status to ${isActive ? 'active' : 'inactive'}`);
 
       // Use the existing user update endpoint
-      const result = await ApiClient.patch(`/api/v1/Admin/users/${userId}`, { isActive });
+      const result = await ApiClient.patch<AdminUser>(`/api/v1/Admin/users/${userId}`, { isActive });
       console.log('Status toggle result:', result);
 
       // The backend should trigger SignalR events automatically
@@ -664,7 +688,7 @@ export class AdminService {
     try {
       this.validateAdminAccess();
       // Use the existing /api/v1/Admin/stats endpoint for analytics
-      const data = await ApiClient.get('/api/v1/Admin/stats');
+      const data = await ApiClient.get<AnalyticsData>('/api/v1/Admin/stats');
       return data;
     } catch {
       console.log('Analytics API not available, using mock data');
@@ -755,14 +779,14 @@ export class AdminService {
 
   // Export Data
   static async exportCases(format: 'csv' | 'json'): Promise<Blob> {
-    const data = await ApiClient.get(`/api/v1/Admin/export/cases?format=${format}`, {
+    const data = await ApiClient.get<Blob>(`/api/v1/Admin/export/cases?format=${format}`, {
       responseType: 'blob',
     });
     return data;
   }
 
   static async exportUsers(format: 'csv' | 'json'): Promise<Blob> {
-    const data = await ApiClient.get(`/api/v1/Admin/export/users?format=${format}`, {
+    const data = await ApiClient.get<Blob>(`/api/v1/Admin/export/users?format=${format}`, {
       responseType: 'blob',
     });
     return data;
@@ -781,8 +805,8 @@ export class AdminService {
 
       // Get real data from available endpoints
       const [statsData, usersData] = await Promise.all([
-        ApiClient.get('/api/v1/Admin/stats'),
-        ApiClient.get('/api/v1/Admin/users-debug'),
+        ApiClient.get<AdminStatsResponse>('/api/v1/Admin/stats'),
+        ApiClient.get<AdminUsersResponse>('/api/v1/Admin/users-debug'),
       ]);
 
       return {
@@ -792,7 +816,7 @@ export class AdminService {
         lastBackup: new Date().toISOString(),
         connectionStatus: 'connected',
       };
-    } catch (error: any) {
+    } catch {
       console.log('Database stats API not available, using mock data');
       return {
         totalTables: 8,
@@ -817,8 +841,8 @@ export class AdminService {
 
       // Get real data from available endpoints
       const [statsData, usersData] = await Promise.all([
-        ApiClient.get('/api/v1/Admin/stats'),
-        ApiClient.get('/api/v1/Admin/users-debug'),
+        ApiClient.get<AdminStatsResponse>('/api/v1/Admin/stats'),
+        ApiClient.get<AdminUsersResponse>('/api/v1/Admin/users-debug'),
       ]);
 
       const userCount = usersData.users?.length || 0;
@@ -850,7 +874,7 @@ export class AdminService {
           lastModified: new Date().toISOString(),
         },
       ];
-    } catch (error) {
+    } catch {
       console.log('Database tables API not available, using mock data');
       return [
         { name: 'Users', recordCount: 7, size: '0.01 KB', lastModified: new Date().toISOString() },
@@ -970,8 +994,8 @@ export class AdminService {
       this.validateAdminAccess();
 
       // Get all users first
-      const usersData = await ApiClient.get('/api/v1/Admin/users-debug');
-      const nonAdminUsers = usersData.users.filter((user: any) => user.role !== 'admin');
+      const usersData = await ApiClient.get<AdminUsersResponse>('/api/v1/Admin/users-debug');
+      const nonAdminUsers = (usersData.users ?? []).filter((user: any) => user.role !== 'admin');
 
       let deletedCount = 0;
       for (const user of nonAdminUsers) {
@@ -1003,9 +1027,9 @@ export class AdminService {
   }> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get('/api/v1/Admin/database/schema');
+      const data = await ApiClient.get<{ tables: Array<{ name: string; columns: Array<{ name: string; type: string; nullable: boolean; primaryKey: boolean; }>; }>; }>('/api/v1/Admin/database/schema');
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Database schema API not available, using mock data');
       return {
         tables: [
@@ -1047,7 +1071,7 @@ export class AdminService {
   static async backupDatabase(): Promise<{ backupId: string; filename: string }> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.post('/api/v1/Admin/database/backup');
+      const data = await ApiClient.post<{ backupId: string; filename: string }>('/api/v1/Admin/database/backup');
       return data;
     } catch (error: any) {
       console.error('Failed to backup database:', error);
@@ -1134,7 +1158,7 @@ export class AdminService {
   static async bulkInsert(tableName: string, data: any[]): Promise<{ insertedCount: number }> {
     try {
       await this.validateSuperAdminAccess();
-      const result = await ApiClient.post(`/api/v1/Admin/database/bulk-insert/${tableName}`, {
+      const result = await ApiClient.post<{ insertedCount: number }>(`/api/v1/Admin/database/bulk-insert/${tableName}`, {
         data,
       });
       return result;
@@ -1153,7 +1177,7 @@ export class AdminService {
   ): Promise<{ updatedCount: number }> {
     try {
       await this.validateSuperAdminAccess();
-      const result = await ApiClient.post(`/api/v1/Admin/database/bulk-update/${tableName}`, {
+      const result = await ApiClient.post<{ updatedCount: number }>(`/api/v1/Admin/database/bulk-update/${tableName}`, {
         updates,
       });
       return result;
@@ -1169,7 +1193,7 @@ export class AdminService {
   ): Promise<{ deletedCount: number }> {
     try {
       await this.validateSuperAdminAccess();
-      const result = await ApiClient.post(`/api/v1/Admin/database/bulk-delete/${tableName}`, {
+      const result = await ApiClient.post<{ deletedCount: number }>(`/api/v1/Admin/database/bulk-delete/${tableName}`, {
         conditions,
       });
       return result;
@@ -1210,7 +1234,7 @@ export class AdminService {
   }> {
     try {
       this.validateAdminAccess();
-      const result = await ApiClient.get('/api/v1/Admin/database/integrity-check');
+      const result = await ApiClient.get<{ isHealthy: boolean; issues: Array<{ table: string; issue: string; severity: 'low' | 'medium' | 'high'; }>; }>('/api/v1/Admin/database/integrity-check');
       return result;
     } catch (error: any) {
       console.error('Failed to check database integrity:', error);
@@ -1229,7 +1253,7 @@ export class AdminService {
     try {
       this.validateAdminAccess();
       console.log('Creating user with data:', userData);
-      const result = await ApiClient.post('/api/v1/Admin/users/create', userData);
+      const result = await ApiClient.post<AdminUser>('/api/v1/Admin/users/create', userData);
       return result;
     } catch (error: any) {
       console.error('Failed to create user:', error);
@@ -1240,7 +1264,7 @@ export class AdminService {
   static async updateUser(userId: string, updates: Partial<AdminUser>): Promise<AdminUser> {
     try {
       this.validateAdminAccess();
-      const result = await ApiClient.patch(`/api/v1/Admin/users/${userId}`, updates);
+      const result = await ApiClient.patch<AdminUser>(`/api/v1/Admin/users/${userId}`, updates);
       return result;
     } catch (error: any) {
       console.error('Failed to update user:', error);
@@ -1251,7 +1275,7 @@ export class AdminService {
   static async getUserById(userId: string): Promise<AdminUser> {
     try {
       this.validateAdminAccess();
-      const result = await ApiClient.get(`/api/v1/Admin/users/${userId}`);
+      const result = await ApiClient.get<AdminUser>(`/api/v1/Admin/users/${userId}`);
       return result;
     } catch (error: any) {
       console.error('Failed to get user:', error);
@@ -1267,7 +1291,7 @@ export class AdminService {
   ): Promise<{ updatedCount: number }> {
     try {
       await this.validateSuperAdminAccess();
-      const result = await ApiClient.post('/api/v1/Admin/users/bulk-update-roles', { updates });
+      const result = await ApiClient.post<{ updatedCount: number }>('/api/v1/Admin/users/bulk-update-roles', { updates });
       return result;
     } catch (error: any) {
       console.error('Failed to bulk update user roles:', error);
@@ -1317,12 +1341,12 @@ export class AdminService {
       params.append('limit', filters.limit.toString());
     }
 
-    const data = await ApiClient.get(`/api/v1/Admin/logs?${params.toString()}`);
+    const data = await ApiClient.get<{ logs: Array<{ id: string; level: 'info' | 'warning' | 'error' | 'debug'; message: string; timestamp: string; source: string; userId?: string; }>; total: number; page: number; limit: number; }>(`/api/v1/Admin/logs?${params.toString()}`);
     return data;
   }
 
   static async downloadSystemLogs(format: 'csv' | 'json'): Promise<Blob> {
-    const data = await ApiClient.get(`/api/v1/Admin/logs/export?format=${format}`, {
+    const data = await ApiClient.get<Blob>(`/api/v1/Admin/logs/export?format=${format}`, {
       responseType: 'blob',
     });
     return data;
@@ -1337,9 +1361,9 @@ export class AdminService {
   static async getDashboardActivities(limit = 20): Promise<DashboardActivity[]> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get(`/api/v1/Admin/dashboard/activities?limit=${limit}`);
+      const data = await ApiClient.get<DashboardActivity[]>(`/api/v1/Admin/dashboard/activities?limit=${limit}`);
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Dashboard activities API not available, using mock data');
       // Return comprehensive mock data if API fails
       const mockActivities: DashboardActivity[] = [
@@ -1419,7 +1443,7 @@ export class AdminService {
         cpuUsage: 0,
       };
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('System metrics API not available, using mock data');
       // Return realistic mock data if API fails
       return {
@@ -1460,7 +1484,7 @@ export class AdminService {
         recordCount: 0,
       };
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Report generation API not available, returning mock report');
       // Return mock report data
       return {
@@ -1485,7 +1509,7 @@ export class AdminService {
   ): Promise<{ reports: ReportData[]; total: number; page: number; limit: number }> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get(`/api/v1/Admin/reports?page=${page}&limit=${limit}`);
+      const data = await ApiClient.get<{ reports: ReportData[]; total: number; page: number; limit: number }>(`/api/v1/Admin/reports?page=${page}&limit=${limit}`);
       return data;
     } catch (error: any) {
       console.error('Failed to get reports:', error);
@@ -1516,7 +1540,7 @@ export class AdminService {
   static async downloadReport(reportId: string): Promise<Blob> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get(`/api/v1/Admin/reports/${reportId}/download`, {
+      const data = await ApiClient.get<Blob>(`/api/v1/Admin/reports/${reportId}/download`, {
         responseType: 'blob',
       });
       return data;
@@ -1540,9 +1564,9 @@ export class AdminService {
   static async getPortalSettings(): Promise<PortalSettings> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get('/api/v1/Admin/settings');
+      const data = await ApiClient.get<PortalSettings>('/api/v1/Admin/settings');
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Portal settings API not available, using default settings');
       return this.getDefaultPortalSettings();
     }
@@ -1551,7 +1575,7 @@ export class AdminService {
   static async updatePortalSettings(settings: Partial<PortalSettings>): Promise<PortalSettings> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.patch('/api/v1/Admin/settings', settings);
+      const data = await ApiClient.patch<PortalSettings>('/api/v1/Admin/settings', settings);
       return data;
     } catch (error: any) {
       console.error('Failed to update portal settings:', error);
@@ -1563,7 +1587,7 @@ export class AdminService {
     try {
       await this.validateSuperAdminAccess();
       const defaultSettings = this.getDefaultPortalSettings();
-      const data = await ApiClient.post('/api/v1/Admin/settings/reset', defaultSettings);
+      const data = await ApiClient.post<PortalSettings>('/api/v1/Admin/settings/reset', defaultSettings);
       return data;
     } catch (error: any) {
       console.error('Failed to reset portal settings:', error);
@@ -1631,9 +1655,9 @@ export class AdminService {
   static async getSystemConfiguration(): Promise<SystemConfiguration> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get('/api/v1/Admin/system/configuration');
+      const data = await ApiClient.get<SystemConfiguration>('/api/v1/Admin/system/configuration');
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('System configuration API not available, using mock data');
       return {
         serverInfo: {
@@ -1664,7 +1688,7 @@ export class AdminService {
   ): Promise<SystemConfiguration> {
     try {
       await this.validateSuperAdminAccess();
-      const data = await ApiClient.patch('/api/v1/Admin/system/configuration', config);
+      const data = await ApiClient.patch<SystemConfiguration>('/api/v1/Admin/system/configuration', config);
       return data;
     } catch (error: any) {
       console.error('Failed to update system configuration:', error);
@@ -1694,9 +1718,9 @@ export class AdminService {
   }> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.get('/api/v1/Admin/cache/stats');
+      const data = await ApiClient.get<{ totalKeys: number; memoryUsage: number; hitRate: number; missRate: number; }>('/api/v1/Admin/cache/stats');
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Cache stats API not available, using mock data');
       return {
         totalKeys: 1250,
@@ -1737,9 +1761,9 @@ export class AdminService {
       if (filters?.limit) params.append('limit', filters.limit.toString());
       if (filters?.offset) params.append('offset', filters.offset.toString());
 
-      const data = await ApiClient.get(`/api/v1/Admin/logs?${params.toString()}`);
+      const data = await ApiClient.get<{ logs: Array<{ id: string; timestamp: string; level: 'info' | 'warn' | 'error' | 'debug'; message: string; source: string; userId?: string; metadata?: any; }>; total: number; }>(`/api/v1/Admin/logs?${params.toString()}`);
       return data;
-    } catch (error: any) {
+    } catch {
       console.log('Logs API not available, using mock data');
       return {
         logs: [],
@@ -1751,7 +1775,7 @@ export class AdminService {
   static async clearLogs(olderThan?: string): Promise<{ deletedCount: number }> {
     try {
       this.validateAdminAccess();
-      const data = await ApiClient.post('/api/v1/Admin/logs/clear', { olderThan });
+      const data = await ApiClient.post<{ deletedCount: number }>('/api/v1/Admin/logs/clear', { olderThan });
       return data;
     } catch (error: any) {
       console.error('Failed to clear logs:', error);

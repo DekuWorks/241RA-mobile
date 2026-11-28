@@ -4,7 +4,7 @@ import { API_BASE } from '../config/api';
 import { SecureTokenService } from './secureTokens';
 import { logEvent } from '../lib/crash';
 import { QueryClient } from '@tanstack/react-query';
-import { WebSocketDiagnostics } from '../utils/websocketDiagnostics';
+import { WebSocketDiagnostics, readCloseDetails } from '../utils/websocketDiagnostics';
 import { PlatformServiceFactory } from '../platform/shared/platformFactory';
 import { UserDataService } from './userData';
 
@@ -252,23 +252,24 @@ export class SignalRService {
 
     // Handle connection events
     this.connection.onclose(error => {
+      const close = readCloseDetails(error);
       console.log('SignalR connection closed:', error);
 
       // Handle specific error codes
       if (error) {
         console.error('SignalR close error details:', {
-          code: error.code,
-          reason: error.reason,
-          wasClean: error.wasClean,
+          code: close.code,
+          reason: close.reason,
+          wasClean: close.wasClean,
         });
 
         // Handle WebSocket error 1006 (abnormal closure)
-        if (error.code === 1006) {
+        if (close.code === 1006) {
           console.warn('WebSocket error 1006: Abnormal closure detected');
-          WebSocketDiagnostics.recordError('WebSocket 1006: Abnormal closure', error.code);
+          WebSocketDiagnostics.recordError('WebSocket 1006: Abnormal closure', close.code);
           logEvent('signalr_websocket_1006', {
             error: 'Abnormal closure - possible network or server issue',
-            code: error.code,
+            code: close.code,
             platform: Platform.OS,
           });
 
@@ -313,10 +314,10 @@ export class SignalRService {
           }
         } else {
           // Record other WebSocket errors
-          WebSocketDiagnostics.recordError(`WebSocket error ${error.code}`, error.code);
+          WebSocketDiagnostics.recordError(`WebSocket error ${close.code}`, close.code);
 
           // Handle other common Android WebSocket errors
-          if (Platform.OS === 'android' && (error.code === 1000 || error.code === 1001)) {
+          if (Platform.OS === 'android' && (close.code === 1000 || close.code === 1001)) {
             setTimeout(() => {
               console.log('Android: Reconnecting after connection loss...');
               this.startConnection();
@@ -327,16 +328,17 @@ export class SignalRService {
 
       logEvent('signalr_disconnected', {
         error: error?.message || 'unknown',
-        code: error?.code,
-        wasClean: error?.wasClean,
+        code: close.code,
+        wasClean: close.wasClean,
       });
     });
 
     this.connection.onreconnecting(error => {
+      const close = readCloseDetails(error);
       console.log('SignalR reconnecting:', error);
       logEvent('signalr_reconnecting', {
         error: error?.message || 'unknown',
-        code: error?.code,
+        code: close.code,
       });
     });
 
@@ -872,7 +874,8 @@ export class SignalRService {
         }
       }
 
-      return state === signalR.HubConnectionState.Connected;
+      // Connecting, reconnecting or disconnecting: not healthy yet.
+      return false;
     } catch (error) {
       console.error('Failed to check SignalR connection health:', error);
       return false;

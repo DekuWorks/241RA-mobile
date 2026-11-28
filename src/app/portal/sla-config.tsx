@@ -9,7 +9,6 @@ import {
   Alert,
   RefreshControl,
   Modal,
-  Switch,
 } from 'react-native';
 import { router } from 'expo-router';
 import { colors, spacing, typography, radii } from '../../theme/tokens';
@@ -54,7 +53,7 @@ export default function SLAConfigurationScreen() {
     pushNotifications: true,
   });
 
-  const [slaMetrics, setSlaMetrics] = useState<SLAMetrics>({
+  const [slaMetrics] = useState<SLAMetrics>({
     averageResponseTime: 18.5,
     averageResolutionTime: 65.2,
     escalationRate: 12.3,

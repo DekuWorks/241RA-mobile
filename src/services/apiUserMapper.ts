@@ -40,6 +40,11 @@ function readStringField(source: Record<string, unknown>, ...keys: string[]): st
   return undefined;
 }
 
+function readIdField(source: Record<string, unknown>): string | number {
+  const value = source.id ?? source.Id;
+  return typeof value === 'string' || typeof value === 'number' ? value : '';
+}
+
 export function normalizeApiUserPayload(raw: Record<string, unknown>): ApiUserPayload {
   const firstName = readStringField(raw, 'firstName', 'FirstName') ?? '';
   const lastName = readStringField(raw, 'lastName', 'LastName') ?? '';
@@ -76,7 +81,7 @@ export function normalizeApiUserPayload(raw: Record<string, unknown>): ApiUserPa
     readStringField(raw, 'primaryUserRole', 'PrimaryUserRole') || (isAdminUser ? 'user' : role);
 
   return {
-    id: raw.id ?? raw.Id ?? '',
+    id: readIdField(raw),
     email,
     firstName: resolvedFirstName || undefined,
     lastName: resolvedLastName || undefined,

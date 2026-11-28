@@ -45,14 +45,15 @@ export class ImageUploadService {
       throw new Error(result.message || 'Upload succeeded but no image URL was returned');
     }
 
-    if (file.size && file.size > MAX_FILE_BYTES) {
+    const size = file?.size;
+    if (size && size > MAX_FILE_BYTES) {
       throw new Error('Image must be smaller than 5MB');
     }
 
     return {
       url: fileUrl,
       fileName: uploadedFileName,
-      size: file.size,
+      size,
     };
   }
 

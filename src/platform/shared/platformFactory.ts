@@ -113,15 +113,13 @@ export class PlatformServiceFactory {
 
       // const signalRService = this.getSignalRService(); // Unused
       // const notificationService = this.getNotificationService(); // Unused
-      const authService = this.getAuthService();
-
       // Initialize platform-specific authentication
       if (this.isAndroid()) {
-        await authService.setupSecureStorage();
-        await authService.validateAndroidPermissions();
+        await AndroidAuthService.setupSecureStorage();
+        await AndroidAuthService.validateAndroidPermissions();
       } else if (this.isIOS()) {
-        await authService.setupKeychainStorage();
-        await authService.validateIOSPermissions();
+        await IOSAuthService.setupKeychainStorage();
+        await IOSAuthService.validateIOSPermissions();
       }
 
       console.log(`✅ Platform-specific services initialized for ${Platform.OS}`);

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Image, StatusBar } from 'react-native';
+import { Text, StyleSheet, ActivityIndicator, Image, StatusBar } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography, radii } from '../theme/tokens';
@@ -32,6 +32,7 @@ export default function Home() {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.bg} />
       <Image
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro static asset
         source={require('../../assets/icon-white.png')}
         style={styles.logo}
         resizeMode="cover"

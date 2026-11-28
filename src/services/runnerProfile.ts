@@ -16,7 +16,7 @@ export class RunnerProfileService {
    */
   static async getRunnerProfile(): Promise<RunnerProfile | null> {
     try {
-      const data = await ApiClient.get('/api/v1/runner-profile');
+      const data = await ApiClient.get<RunnerProfile | null>('/api/v1/runner-profile');
       return data;
     } catch (error: any) {
       if (error?.response?.status === 404) {
@@ -32,8 +32,8 @@ export class RunnerProfileService {
    */
   static async hasRunnerProfile(): Promise<boolean> {
     try {
-      const data = await ApiClient.get('/api/v1/runner-profile/exists');
-      return data.exists;
+      const data = await ApiClient.get<{ exists?: boolean }>('/api/v1/runner-profile/exists');
+      return data.exists === true;
     } catch (error: any) {
       console.error('Failed to check runner profile existence:', error);
       return false;
@@ -45,7 +45,7 @@ export class RunnerProfileService {
    */
   static async createRunnerProfile(profileData: CreateRunnerProfileData): Promise<RunnerProfile> {
     try {
-      const data = await ApiClient.post('/api/v1/runner-profile', profileData);
+      const data = await ApiClient.post<RunnerProfile>('/api/v1/runner-profile', profileData);
       return data;
     } catch (error: any) {
       console.error('Failed to create runner profile:', error);
@@ -58,7 +58,7 @@ export class RunnerProfileService {
    */
   static async updateRunnerProfile(profileData: UpdateRunnerProfileData): Promise<RunnerProfile> {
     try {
-      const data = await ApiClient.put('/api/v1/runner-profile', profileData);
+      const data = await ApiClient.put<RunnerProfile>('/api/v1/runner-profile', profileData);
       return data;
     } catch (error: any) {
       console.error('Failed to update runner profile:', error);
@@ -183,7 +183,7 @@ export class RunnerProfileService {
    */
   static async getPhotos(): Promise<RunnerPhoto[]> {
     try {
-      const data = await ApiClient.get('/api/v1/runner-profile/photos');
+      const data = await ApiClient.get<RunnerPhoto[]>('/api/v1/runner-profile/photos');
       return data;
     } catch (error: any) {
       console.error('Failed to get photos:', error);
@@ -220,7 +220,7 @@ export class RunnerProfileService {
    */
   static async getNotificationSettings(): Promise<NotificationSettings> {
     try {
-      const data = await ApiClient.get('/api/v1/runner-profile/notification-settings');
+      const data = await ApiClient.get<NotificationSettings>('/api/v1/runner-profile/notification-settings');
       return data;
     } catch (error: any) {
       console.error('Failed to get notification settings:', error);
@@ -239,7 +239,7 @@ export class RunnerProfileService {
     settings: NotificationSettings
   ): Promise<NotificationSettings> {
     try {
-      const data = await ApiClient.put('/api/v1/runner-profile/notification-settings', settings);
+      const data = await ApiClient.put<NotificationSettings>('/api/v1/runner-profile/notification-settings', settings);
       return data;
     } catch (error: any) {
       console.error('Failed to update notification settings:', error);
@@ -252,7 +252,7 @@ export class RunnerProfileService {
    */
   static async getPhotoUpdateReminders(): Promise<PhotoUpdateReminder[]> {
     try {
-      const data = await ApiClient.get('/api/v1/runner-profile/photo-reminders');
+      const data = await ApiClient.get<PhotoUpdateReminder[]>('/api/v1/runner-profile/photo-reminders');
       return data;
     } catch (error: any) {
       console.error('Failed to get photo reminders:', error);

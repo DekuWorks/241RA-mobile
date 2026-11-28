@@ -27,7 +27,7 @@ export default function PortalLogsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState<string>('');
-  const [selectedSource, setSelectedSource] = useState<string>('');
+  const [selectedSource] = useState<string>('');
 
   useEffect(() => {
     loadLogs();

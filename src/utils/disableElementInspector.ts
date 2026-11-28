@@ -1,5 +1,8 @@
-import RCTDeviceEventEmitter from 'react-native/Libraries/EventEmitter/RCTDeviceEventEmitter';
-import NativeDevSettings from 'react-native/Libraries/NativeModules/specs/NativeDevSettings';
+import { DeviceEventEmitter, TurboModule, TurboModuleRegistry } from 'react-native';
+
+interface DevSettingsModule extends TurboModule {
+  toggleElementInspector(): void;
+}
 
 /**
  * React Native persists "Show Element Inspector" in dev builds. On launch, native
@@ -11,13 +14,13 @@ export function disableElementInspectorOnLaunch(): (() => void) | undefined {
   }
 
   let inspectorVisible = false;
-  const subscription = RCTDeviceEventEmitter.addListener('toggleElementInspector', () => {
+  const subscription = DeviceEventEmitter.addListener('toggleElementInspector', () => {
     inspectorVisible = !inspectorVisible;
   });
 
   const timeout = setTimeout(() => {
     if (inspectorVisible) {
-      NativeDevSettings.toggleElementInspector();
+      TurboModuleRegistry.get<DevSettingsModule>('DevSettings')?.toggleElementInspector();
     }
     subscription.remove();
   }, 100);

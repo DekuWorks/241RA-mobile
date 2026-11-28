@@ -15,7 +15,6 @@ import { useLocalSearchParams, router } from 'expo-router';
 import * as Location from 'expo-location';
 import { colors, spacing, typography, radii } from '../../theme/tokens';
 import { CasesService, CreateSightingData } from '../../services/cases';
-import { AuthService } from '../../services/auth';
 import { CameraService } from '../../services/camera';
 import { ValidationUtils } from '../../utils/validation';
 

@@ -3,7 +3,6 @@
  * Enhanced authentication support for Android devices
  */
 
-import { Platform } from 'react-native';
 import { logEvent, recordError } from '../../lib/crash';
 
 export class AndroidAuthService {

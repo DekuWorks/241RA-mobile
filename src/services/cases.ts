@@ -128,13 +128,13 @@ export class CasesService {
       params.append('radius', filters.location.radius.toString());
     }
 
-    const data = await ApiClient.get(`/api/v1/cases?${params.toString()}`);
+    const data = await ApiClient.get<{ cases: Case[]; total: number; page: number; limit: number }>(`/api/v1/cases?${params.toString()}`);
     return data;
   }
 
   static async getCase(id: string): Promise<Case> {
     const normalizedId = id.startsWith('case_') ? id : `case_${id}`;
-    const data = await ApiClient.get(`/api/v1/cases/${normalizedId}`);
+    const data = await ApiClient.get<Case>(`/api/v1/cases/${normalizedId}`);
     return data;
   }
 
@@ -161,7 +161,7 @@ export class CasesService {
         : undefined,
     };
 
-    const data = await ApiClient.post('/api/v1/cases', payload);
+    const data = await ApiClient.post<Case>('/api/v1/cases', payload);
     return data;
   }
 
@@ -248,7 +248,7 @@ export class CasesService {
 
   static async updateCase(id: string, updates: Partial<Case>): Promise<Case> {
     const normalizedId = id.startsWith('case_') ? id : `case_${id}`;
-    const data = await ApiClient.put(`/api/v1/cases/${normalizedId}`, updates);
+    const data = await ApiClient.put<Case>(`/api/v1/cases/${normalizedId}`, updates);
     return data;
   }
 
@@ -301,7 +301,7 @@ export class CasesService {
     longitude: number,
     radius: number = 10
   ): Promise<Case[]> {
-    const data = await ApiClient.get(`/api/v1/cases/nearby`, {
+    const data = await ApiClient.get<Case[]>(`/api/v1/cases/nearby`, {
       params: { latitude, longitude, radius },
     });
     return data;
