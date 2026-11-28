@@ -28,7 +28,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '22'
         cache: 'npm'
         
     - name: Install dependencies
@@ -41,9 +41,10 @@ jobs:
     - name: Setup EAS
       uses: expo/expo-github-action@v8
       with:
-        eas-version: latest
+        eas-version: 27.11.0
         token: ${{ secrets.EXPO_TOKEN }}
         
+    # EXPO_PUBLIC_API_URL comes from the matching profile env in eas.json.
     - name: Build and Deploy
       run: |
         if [ "${{ github.event.inputs.environment || 'production' }}" = "production" ]; then
@@ -53,7 +54,6 @@ jobs:
         fi
       env:
         EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
         
     - name: Notify deployment
       if: always()

@@ -48,7 +48,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '22'
         cache: 'npm'
         
     - name: Install dependencies
@@ -57,11 +57,11 @@ jobs:
     - name: Setup EAS
       uses: expo/expo-github-action@v8
       with:
-        eas-version: latest
+        eas-version: 27.11.0
         token: ${{ secrets.EXPO_TOKEN }}
         
+    # EXPO_PUBLIC_API_URL comes from the "preview" profile env in eas.json.
     - name: Build iOS Preview
       run: eas build --platform ios --profile preview --non-interactive
       env:
         EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        EXPO_PUBLIC_API_URL: https://241runners-api-v2.azurewebsites.net

@@ -1,3 +1,5 @@
+import { API_BASE } from './api';
+
 /** Reject empty / placeholder values so the map shows setup UI instead of a broken MapView. */
 function resolveGoogleMapsApiKey(raw: string | undefined): string {
   const key = (raw ?? '').trim();
@@ -19,7 +21,7 @@ function resolveGoogleMapsApiKey(raw: string | undefined): string {
 }
 
 export const ENV = {
-  API_URL: process.env.EXPO_PUBLIC_API_URL ?? 'https://two41runners-api.onrender.com',
+  API_URL: API_BASE,
   SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   GOOGLE_MAPS_API_KEY: resolveGoogleMapsApiKey(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY),
   SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',

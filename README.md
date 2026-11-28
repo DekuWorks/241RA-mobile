@@ -2,13 +2,13 @@
 
 **Official mobile app for [241RunnersAwareness.org](https://241runnersawareness.org).**  
 Web repo: https://github.com/DekuWorks/241RunnersAwareness  
-API (shared with web): https://241runners-api-v2.azurewebsites.net/swagger/index.html
+API (shared with web): https://two41runners-api.onrender.com
 
 ## Overview
 
 - **Framework:** Expo (React Native + TypeScript)
 - **Platforms:** iOS (App Store), Android (Google Play)
-- **Backend:** Azure App Service (.NET 8 Web API) — same DB & users as the static site
+- **Backend:** .NET 8 Web API on Render — same DB & users as the static site
 - **Auth:** Email/Password, 2FA (TOTP + backup codes) via .NET API (JWT)
 - **Dual Role System:** Supports users with multiple roles (e.g., Runner + Admin)
 - **Push:** Expo Notifications → `POST /api/Devices/register`
@@ -33,7 +33,7 @@ cp .env.example .env
 
 **Required Variables:**
 
-- `EXPO_PUBLIC_API_URL=https://241runners-api-v2.azurewebsites.net`
+- `EXPO_PUBLIC_API_URL=https://two41runners-api.onrender.com` (blank or unset also falls back to Render)
 - `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (optional)
 - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (for map screen)
 - `EXPO_PUBLIC_SENTRY_DSN` (production error tracking)
@@ -42,8 +42,7 @@ cp .env.example .env
 
 Environment variables are configured per profile in EAS:
 
-- **Preview:** `EXPO_PUBLIC_API_URL` set in EAS secrets
-- **Production:** `EXPO_PUBLIC_API_URL` set in EAS secrets
+- **Preview / Production:** `EXPO_PUBLIC_API_URL` is set in the profile `env` in `eas.json` (Render). Don't override it in GitHub workflows.
 
 **Important:** Never commit `.env` files. Only `EXPO_PUBLIC_*` variables are exposed to the client. Use EAS secrets for sensitive values.
 

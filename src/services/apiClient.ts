@@ -17,7 +17,7 @@ function isPublicAuthPath(url?: string): boolean {
   return PUBLIC_AUTH_PATHS.some(path => url.includes(path));
 }
 
-/** Azure cold starts can exceed 20s on auth/DB paths */
+/** Render cold starts can exceed 20s on auth/DB paths */
 export const AUTH_REQUEST_TIMEOUT_MS = 45000;
 
 /**
@@ -112,7 +112,7 @@ export class ApiClient {
                 return instance(originalRequest);
               }
             }
-          } catch (refreshError) {
+          } catch {
             // Refresh failed, clear tokens and redirect to login
             await SecureTokenService.clearAll();
             // You might want to emit an event or use a navigation service here
