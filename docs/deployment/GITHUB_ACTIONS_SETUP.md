@@ -35,7 +35,7 @@ If you want to use different API URLs for different environments:
 1. Go to "Secrets and variables" → "Actions"
 2. Click "New repository secret"
 3. Name: `EXPO_PUBLIC_API_URL`
-4. Value: `https://241runners-api-v2.azurewebsites.net` (or your API URL)
+4. Value: `https://two41runners-api.onrender.com` (or your API URL)
 
 ## Workflow Status
 

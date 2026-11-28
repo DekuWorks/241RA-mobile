@@ -6,7 +6,7 @@
 ```bash
 # The .env file is gitignored - create your own
 cat > .env << 'EOF'
-EXPO_PUBLIC_API_URL=https://241runners-api-v2.azurewebsites.net
+EXPO_PUBLIC_API_URL=https://two41runners-api.onrender.com
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=933970195369-67fjn7t28p7q8a3grar5a46jad4mvinq.apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=933970195369-5qqs8ju3elg8ujeklqsgsoqae60bo3gb.apps.googleusercontent.com
 EOF
@@ -38,7 +38,7 @@ npm run android
 ## ✅ **What's Already Configured**
 
 ### Backend API
-- **URL:** `https://241runners-api-v2.azurewebsites.net`
+- **URL:** `https://two41runners-api.onrender.com`
 - **Status:** ✅ Live and working
 - **Endpoints:** All auth endpoints implemented
 

@@ -211,7 +211,7 @@ cp .env.example .env
 2. **Edit `.env` with your credentials:**
 ```bash
 # API Configuration
-EXPO_PUBLIC_API_URL=https://241runners-api-v2.azurewebsites.net
+EXPO_PUBLIC_API_URL=https://two41runners-api.onrender.com
 
 # Google OAuth - Replace with YOUR credentials
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=933970195369-67fjn7t28p7q8a3grar5a46jad4mvinq.apps.googleusercontent.com
@@ -292,7 +292,7 @@ For production builds, set environment variables as EAS secrets:
 
 ```bash
 # Set secrets
-eas secret:create --name EXPO_PUBLIC_API_URL --value https://241runners-api-v2.azurewebsites.net --type string
+eas secret:create --name EXPO_PUBLIC_API_URL --value https://two41runners-api.onrender.com --type string
 eas secret:create --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value your-web-client-id --type string
 eas secret:create --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value your-ios-client-id --type string
 eas secret:create --name EXPO_PUBLIC_SENTRY_DSN --value your-sentry-dsn --type string
@@ -370,7 +370,7 @@ extra: {
 ### Network Errors
 
 **"Network request failed"**
-- Check API URL: `https://241runners-api-v2.azurewebsites.net`
+- Check API URL: `https://two41runners-api.onrender.com`
 - Verify internet connection
 - Check CORS settings on backend
 
